@@ -519,10 +519,18 @@ dialog::backdrop{background:rgba(24,33,61,.45)}
   }
   function api(aksi, data, coba) {
     var d = Object.assign({ aksi: aksi }, data || {});
-    if (PRATINJAU || aksi === 'info' || aksi === 'simpan') return Promise.resolve(Pratinjau.layani(d));
+    if (PRATINJAU || aksi === 'simpan') return Promise.resolve(Pratinjau.layani(d));
     coba = coba == null ? 0 : coba;
+    // Durasi ujian diatur guru di kolom "Durasi (menit)" tab Pengaturan; bila server tidak menjawab, pakai DATA.durasi.
+    function aturDurasi(r) { var m = Number(r && r.durasi); if (m >= 1 && m <= 600) DATA.durasi = Math.round(m); }
+    if (aksi === 'info') {
+      var tunggu = new Promise(function (ok) { setTimeout(ok, 8000); });   // halaman tidak ikut macet bila server lambat
+      return Promise.race([server({ aksi: 'info', kuis: DATA.id }, 0).then(aturDurasi), tunggu]).catch(function () {})
+        .then(function () { return Pratinjau.layani(d); });
+    }
     if (aksi === 'masuk') {
       return server({ aksi: 'masuk', kuis: DATA.id, kelas: d.kelas, nama: d.nama, token: d.token }, coba).then(function (r) {
+        if (r && r.ok) aturDurasi(r);
         return r && r.ok ? Pratinjau.layani(d) : (r || { ok: false, pesan: 'Server tidak menjawab.' });
       });
     }
