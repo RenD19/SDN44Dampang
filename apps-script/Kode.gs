@@ -1,16 +1,16 @@
 /**
- * Server penerima nilai Kuis PAI (kelas 4, 5, 6) ke SATU Google Sheet.
+ * Server penerima nilai Kuis PAI SDN 44 Dampang (kelas 4, 5, 6) ke SATU Google Sheet.
  *
  * - Sheet "Pengaturan": token, status (BUKA/TUTUP), "Tampilkan nilai" (YA/TIDAK, bawaan TIDAK = nilai disembunyikan),
  *   dan "Durasi (menit)" (bawaan 90) tiap kuis.
  *   Ubah di sini, tidak perlu deploy ulang.
- * - Sheet per kelas (4A, 4B, 5A, 5B, 6A, 6B): satu baris untuk setiap siswa yang mengirim jawaban.
+ * - Sheet per kelas (4A, 5A, 5B, 6A, 6B): satu baris untuk setiap siswa yang mengirim jawaban.
  *
  * Cara pasang: lihat apps-script/README.md.
  */
 
 var KUIS = {
-  pai4: { judul: 'SAS PAI Kelas IV', kelas: ['4A', '4B'], tokenAwal: 'PAI4' },
+  pai4: { judul: 'SAS PAI Kelas IV', kelas: ['4A'], tokenAwal: 'PAI4' },
   pai5: { judul: 'SAS PAI Kelas V', kelas: ['5A', '5B'], tokenAwal: 'PAI5' },
   pai6: { judul: 'PAS PAI Kelas VI', kelas: ['6A', '6B'], tokenAwal: 'PAI6' }
 };
