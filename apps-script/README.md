@@ -1,13 +1,13 @@
 # Menghubungkan kuis PAI ke Google Sheet
 
-Kuis kelas 4, 5, dan 6 mengirim nilai ke **satu** Google Sheet. Hasil tiap kelas masuk ke tab yang terpisah: `4A`, `4B`, `5A`, `5B`, `6A`, `6B`. Pemasangan cukup sekali, kira-kira 10 menit.
+Kuis kelas 4, 5, dan 6 mengirim nilai ke **satu** Google Sheet. Hasil tiap kelas masuk ke tab yang terpisah: `4A`, `5A`, `5B`, `6A`, `6B`. Pemasangan cukup sekali, kira-kira 10 menit.
 
 ## 1. Buat Google Sheet dan pasang script
 1. Buka [sheets.new](https://sheets.new), lalu beri nama, misalnya **Nilai Ujian Semester PAI**.
 2. Buka menu **Ekstensi → Apps Script**.
 3. Hapus isi `Code.gs`, lalu tempel seluruh isi [`Kode.gs`](Kode.gs). Simpan dengan menekan ikon disket.
 4. Pada daftar fungsi di toolbar, pilih **`siapkan`**, lalu klik **Run**. Izinkan akses saat diminta (pilih akun Anda → *Advanced* → *Go to ... (unsafe)* → *Allow*).
-   Script akan membuat tab **Pengaturan** dan tab kelas `4A` sampai `6B`.
+   Script akan membuat tab **Pengaturan** dan tab kelas `4A`, `5A`, `5B`, `6A`, dan `6B`.
 
 ## 2. Deploy sebagai Web App
 1. Klik **Deploy → New deployment**, lalu pilih jenis **Web app**.

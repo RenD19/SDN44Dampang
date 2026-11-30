@@ -12,7 +12,7 @@
 <script>
   /* URL /exec Apps Script diisi di config-kuis.js (satu file untuk semua kuis).
      Nilai di bawah adalah cadangan bila config-kuis.js gagal dimuat. Kosong = mode mandiri. */
-  window.KUIS_CONFIG = { ENDPOINT: "https://script.google.com/macros/s/AKfycbxnqF9u54f3skT6o_KhzyDy1cwok9J0uNv6DtQBonp_KyswmBVRg9D82H14H_LB8gRz/exec" };
+  window.KUIS_CONFIG = { ENDPOINT: "" };
 </script>
 <script src="config-kuis.js?v=2"></script>
 <script>
@@ -149,6 +149,7 @@ button,input,select{font:inherit;color:inherit}
 
 /* ---------- halaman masuk ---------- */
 .masuk{max-width:440px;margin:0 auto;padding:48px 20px 64px}
+.masuk .sekolah{color:var(--tinta-2);font-size:.95rem;margin:0 0 6px;letter-spacing:.02em}
 .masuk h1{font-family:var(--mat);font-weight:700;font-size:2rem;line-height:1.15;margin:0 0 6px;letter-spacing:-.01em}
 .sub{color:var(--tinta-2);margin:0 0 28px}
 .lembar{background:var(--putih);border:1px solid var(--garis);border-radius:var(--r);padding:24px;box-shadow:0 1px 0 var(--garis)}
@@ -306,6 +307,7 @@ dialog::backdrop{background:rgba(24,33,61,.45)}
 
 <!-- ============ MASUK ============ -->
 <main id="layarMasuk" class="masuk" hidden>
+  <p class="sekolah">SDN 44 Dampang</p>
   <h1 id="judulMasuk">Penilaian Akhir Semester PAI Kelas VI</h1>
   <p class="sub" id="subMasuk">Awali dengan basmalah. Baca setiap soal dengan teliti sebelum menjawab.</p>
   <form class="lembar" id="formMasuk" novalidate>
