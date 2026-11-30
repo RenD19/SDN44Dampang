@@ -1,7 +1,8 @@
 /**
  * Server penerima nilai Kuis PAI (kelas 4, 5, 6) ke SATU Google Sheet.
  *
- * - Sheet "Pengaturan": token, status (BUKA/TUTUP), dan "Tampilkan nilai" (YA/TIDAK, bawaan TIDAK = nilai disembunyikan) tiap kuis.
+ * - Sheet "Pengaturan": token, status (BUKA/TUTUP), "Tampilkan nilai" (YA/TIDAK, bawaan TIDAK = nilai disembunyikan),
+ *   dan "Durasi (menit)" (bawaan 90) tiap kuis.
  *   Ubah di sini, tidak perlu deploy ulang.
  * - Sheet per kelas (4A, 4B, 5A, 5B, 6A, 6B): satu baris untuk setiap siswa yang mengirim jawaban.
  *
@@ -15,6 +16,8 @@ var KUIS = {
 };
 var SHEET_PENGATURAN = 'Pengaturan';
 var KOLOM_TAMPIL = 'Tampilkan nilai';
+var KOLOM_DURASI = 'Durasi (menit)';
+var DURASI_AWAL = 90;
 var KOLOM_TETAP = ['Waktu kirim', 'Nama', 'Kelas', 'Kuis', 'Nilai otomatis', 'Benar penuh', 'Jumlah soal dinilai', 'Tuntas (KKTP)',
   'Lama mengerjakan (menit)', 'Keluar dari halaman', 'Terkirim otomatis (waktu habis)'];
 
@@ -24,23 +27,28 @@ function siapkan() {
   var ss = SpreadsheetApp.getActiveSpreadsheet();
   var p = ss.getSheetByName(SHEET_PENGATURAN) || ss.insertSheet(SHEET_PENGATURAN, 0);
   if (p.getLastRow() === 0) {
-    p.appendRow(['Kuis', 'Judul', 'Token', 'Status', 'Catatan', 'Tampilkan nilai']);
+    p.appendRow(['Kuis', 'Judul', 'Token', 'Status', 'Catatan', KOLOM_TAMPIL, KOLOM_DURASI]);
     Object.keys(KUIS).forEach(function (id) {
-      p.appendRow([id, KUIS[id].judul, KUIS[id].tokenAwal, 'BUKA', 'Status BUKA atau TUTUP. Token tidak membedakan huruf besar/kecil.', 'TIDAK']);
+      p.appendRow([id, KUIS[id].judul, KUIS[id].tokenAwal, 'BUKA', 'Status BUKA atau TUTUP. Token tidak membedakan huruf besar/kecil.', 'TIDAK', DURASI_AWAL]);
     });
     p.getRange('1:1').setFontWeight('bold');
     p.setFrozenRows(1);
   }
-  // Sheet lama (dibuat sebelum ada pengaturan ini): tambahkan kolom "Tampilkan nilai" berisi TIDAK
-  var kepala = p.getRange(1, 1, 1, Math.max(1, p.getLastColumn())).getValues()[0];
-  if (kepala.indexOf(KOLOM_TAMPIL) < 0) {
-    var kol = kepala.length + 1;
-    p.getRange(1, kol).setValue(KOLOM_TAMPIL).setFontWeight('bold');
-    for (var r = 2; r <= p.getLastRow(); r++) p.getRange(r, kol).setValue('TIDAK');
-  }
+  // Sheet lama (dibuat sebelum ada pengaturan ini): tambahkan kolom yang belum ada beserta nilai bawaannya
+  tambahKolom_(p, KOLOM_TAMPIL, 'TIDAK');
+  tambahKolom_(p, KOLOM_DURASI, DURASI_AWAL);
   Object.keys(KUIS).forEach(function (id) {
     KUIS[id].kelas.forEach(function (k) { if (!ss.getSheetByName(k)) ss.insertSheet(k); });
   });
+}
+
+function tambahKolom_(p, nama, isi) {
+  var kepala = p.getRange(1, 1, 1, Math.max(1, p.getLastColumn())).getValues()[0];
+  if (kepala.indexOf(nama) >= 0) return;
+  var kol = kepala.length + 1;
+  while (kol > 1 && kepala[kol - 2] === '') kol--;   // isi kolom kosong di ujung lebih dulu
+  p.getRange(1, kol).setValue(nama).setFontWeight('bold');
+  for (var r = 2; r <= p.getLastRow(); r++) p.getRange(r, kol).setValue(isi);
 }
 
 function doGet() {
@@ -69,6 +77,10 @@ function doPost(e) {
 function layani_(d) {
   var kuis = KUIS[d.kuis];
   if (!kuis) return { ok: false, pesan: 'Kuis tidak dikenal.' };
+  if (d.aksi === 'info') {   // dibaca saat halaman dibuka, sebelum siswa login (tidak memuat token)
+    var info = pengaturan_(d.kuis);
+    return { ok: true, durasi: info ? info.durasi : DURASI_AWAL };
+  }
   var kelas = String(d.kelas || '');
   if (kuis.kelas.indexOf(kelas) < 0) return { ok: false, pesan: 'Kelas tidak sesuai dengan kuis ini.' };
   var nama = String(d.nama || '').replace(/\s+/g, ' ').trim().slice(0, 60);
@@ -82,7 +94,7 @@ function layani_(d) {
   if (d.aksi === 'masuk') {
     if (String(atur.status).trim().toUpperCase() !== 'BUKA') return { ok: false, pesan: 'Kuis belum dibuka. Tunggu aba-aba guru.' };
     if (sudahKirim_(kelas, d.kuis, nama)) return { ok: false, pesan: 'Nama ini sudah mengirim jawaban. Hubungi guru jika perlu mengulang.' };
-    return { ok: true, tampilkanNilai: atur.tampilkan };
+    return { ok: true, tampilkanNilai: atur.tampilkan, durasi: atur.durasi };
   }
 
   if (d.aksi === 'kirim') {
@@ -116,10 +128,12 @@ function layani_(d) {
 function pengaturan_(id) {
   var p = SpreadsheetApp.getActiveSpreadsheet().getSheetByName(SHEET_PENGATURAN);
   if (!p) return null;
-  var v = p.getDataRange().getValues(), kt = v[0].indexOf(KOLOM_TAMPIL);
+  var v = p.getDataRange().getValues(), kt = v[0].indexOf(KOLOM_TAMPIL), kd = v[0].indexOf(KOLOM_DURASI);
   for (var i = 1; i < v.length; i++) if (String(v[i][0]).trim() === id) {
     var tp = kt < 0 ? '' : String(v[i][kt]).trim().toUpperCase();   // kosong / kolom tidak ada = nilai disembunyikan
-    return { token: v[i][2], status: v[i][3], tampilkan: tp === 'YA' || tp === 'Y' || tp === 'ON' || tp === 'TRUE' || tp === '1' };
+    var dr = kd < 0 ? NaN : Number(String(v[i][kd]).replace(',', '.'));   // kosong / tidak valid = 90 menit
+    return { token: v[i][2], status: v[i][3], tampilkan: tp === 'YA' || tp === 'Y' || tp === 'ON' || tp === 'TRUE' || tp === '1',
+      durasi: dr >= 1 && dr <= 600 ? Math.round(dr) : DURASI_AWAL };
   }
   return null;
 }

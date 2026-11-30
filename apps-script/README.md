@@ -26,18 +26,19 @@ Satu file ini dipakai oleh ketiga kuis. Setelah di-commit, pita kuning "Mode man
 ## 4. Mengatur token dan membuka atau menutup kuis
 Semua diatur di tab **Pengaturan**, tanpa perlu deploy ulang:
 
-| Kuis | Judul | Token | Status | Catatan | Tampilkan nilai |
-|---|---|---|---|---|---|
-| pai4 | SAS PAI Kelas IV | PAI4 | BUKA | … | TIDAK |
-| pai5 | SAS PAI Kelas V | PAI5 | BUKA | … | TIDAK |
-| pai6 | PAS PAI Kelas VI | PAI6 | BUKA | … | TIDAK |
+| Kuis | Judul | Token | Status | Catatan | Tampilkan nilai | Durasi (menit) |
+|---|---|---|---|---|---|---|
+| pai4 | SAS PAI Kelas IV | PAI4 | BUKA | … | TIDAK | 90 |
+| pai5 | SAS PAI Kelas V | PAI5 | BUKA | … | TIDAK | 90 |
+| pai6 | PAS PAI Kelas VI | PAI6 | BUKA | … | TIDAK | 90 |
 
 - **Token**: ganti sesuka Anda sebelum ujian, lalu bacakan ke siswa. Huruf besar dan kecil dianggap sama.
 - **Status**: isi `TUTUP` supaya siswa tidak bisa mulai. Siswa yang sudah mengerjakan tetap bisa mengirim jawaban.
 - **Tampilkan nilai**: bawaannya `TIDAK`, jadi siswa hanya melihat "Jawaban terkirim. Nilai akan diumumkan guru." Isi `YA` jika nilai boleh langsung terlihat di akhir ujian. Nilai tetap tercatat di tab kelas apa pun pilihannya.
+- **Durasi (menit)**: lama waktu mengerjakan, bawaannya `90`. Isi angka 1 sampai 600. Jika kosong atau bukan angka, dipakai 90 menit. Perubahan berlaku untuk siswa yang membuka atau masuk ke kuis setelahnya. Siswa yang sudah mengerjakan memakai durasi baru saat masuk lagi, dihitung dari waktu mereka mulai.
 
 ### Memperbarui dari versi lama
-Jika Sheet Anda dibuat sebelum ada kolom **Tampilkan nilai**: tempel ulang isi `Kode.gs` yang baru, simpan, jalankan **`siapkan`** sekali (kolom ditambahkan dengan isi `TIDAK`, data lain tidak berubah), lalu **Deploy → Manage deployments → Edit → Version: New version → Deploy**. URL web app tetap sama.
+Jika Sheet Anda dibuat sebelum ada kolom **Tampilkan nilai** atau **Durasi (menit)**: tempel ulang isi `Kode.gs` yang baru, simpan, jalankan **`siapkan`** sekali (kolom yang belum ada ditambahkan dengan isi bawaan `TIDAK` dan `90`, data lain tidak berubah), lalu **Deploy → Manage deployments → Edit → Version: New version → Deploy**. URL web app tetap sama.
 
 ## Isi tab kelas
 Setiap siswa yang mengirim jawaban menjadi satu baris berisi: waktu kirim, nama, kelas, nilai otomatis (soal 1 sampai 16), status tuntas, lama mengerjakan, berapa kali keluar dari halaman, skor per soal, dan jawaban uraian 17 sampai 20 untuk dinilai guru.
