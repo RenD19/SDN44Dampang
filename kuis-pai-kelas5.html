@@ -9,16 +9,18 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Amiri:wght@400;700&display=swap" rel="stylesheet">
 <script>
-  /* Isi URL /exec dari Apps Script. Kosong = mode mandiri: soal & penilaian memakai KUIS_DATA di bawah, nilai tidak dikirim ke server. */
+  /* URL /exec Apps Script diisi di config-kuis.js (satu file untuk semua kuis).
+     Kosong = mode mandiri: nilai hanya tampil di layar dan tidak dikirim ke Google Sheet. */
   window.KUIS_CONFIG = { ENDPOINT: "" };
 </script>
+<script src="config-kuis.js"></script>
 <script>
   /* Bank soal. Tipe: PG (pilihan ganda), PGK (pilihan ganda kompleks), BS (benar/salah),
      JD (menjodohkan: opsi = kolom kiri, pilihan = kolom kanan, kunci = huruf pilihan untuk tiap baris),
      IS (isian singkat: terima = jawaban persis, kataKunci = cukup memuat salah satu kata), UR (uraian, dinilai guru).
      Teks Arab ditulis {{ar:...}}. */
   window.KUIS_DATA = {
-    id: 'pai5', judul: 'Sumatif Akhir Semester PAI Kelas V', kelas: ['V'], durasi: 90, kktp: 75,
+    id: 'pai5', judul: 'Sumatif Akhir Semester PAI Kelas V', kelas: ['5A', '5B'], durasi: 90, kktp: 75,
     soal: [
       { no: 1, tipe: 'PG', materi: 'Al-Qur\'an', soal: '{{ar:وَهُمْ بَارِزُونَ}}\nPada lafaz tersebut terdapat Mim Sukun (م) bertemu dengan huruf Ba (ب).\nPertemuan antara Mim Sukun dan huruf Ba memiliki hukum bacaan khusus yang disebut ....',
         opsi: [{ k: 'A', t: 'Izhar Syafawi' }, { k: 'B', t: 'Ikhfa Syafawi' }, { k: 'C', t: 'Idgam Mimi' }, { k: 'D', t: 'Iqlab' }], kunci: 'B' },
@@ -294,7 +296,7 @@ dialog::backdrop{background:rgba(24,33,61,.45)}
 </style>
 </head>
 <body>
-<div id="pitaPratinjau" class="pita" hidden>Mode mandiri: nilai dihitung di perangkat ini dan tidak dikirim ke server.</div>
+<div id="pitaPratinjau" class="pita" hidden>Mode mandiri: alamat Google Sheet belum diisi, jadi nilai hanya tampil di layar ini.</div>
 
 <!-- ============ MASUK ============ -->
 <main id="layarMasuk" class="masuk" hidden>
@@ -302,24 +304,13 @@ dialog::backdrop{background:rgba(24,33,61,.45)}
   <p class="sub" id="subMasuk">Awali dengan basmalah. Baca setiap soal dengan teliti sebelum menjawab.</p>
   <form class="lembar" id="formMasuk" novalidate>
     <p class="galat" id="galatMasuk" role="alert" hidden></p>
-    <div class="dua">
-      <div class="medan">
-        <label for="inKelas">Kelas</label>
-        <select id="inKelas" required></select>
-      </div>
-      <div class="medan">
-        <label for="inAbsen">Nomor absen</label>
-        <input id="inAbsen" inputmode="numeric" pattern="[0-9]*" autocomplete="off" required>
-      </div>
+    <div class="medan">
+      <label for="inKelas">Kelas</label>
+      <select id="inKelas" required></select>
     </div>
     <div class="medan" id="medanNama">
       <label for="inNama">Nama lengkap</label>
-      <input id="inNama" autocomplete="name" required>
-    </div>
-    <div class="medan" id="medanPin" hidden>
-      <label for="inPin">PIN</label>
-      <input id="inPin" inputmode="numeric" autocomplete="off">
-      <span class="bantu">PIN dibagikan guru.</span>
+      <input id="inNama" autocomplete="name" maxlength="60" required>
     </div>
     <div class="medan" id="medanToken">
       <label for="inToken">Token</label>
@@ -506,15 +497,35 @@ dialog::backdrop{background:rgba(24,33,61,.45)}
     return fetch(CFG.ENDPOINT, { method: 'POST', headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body: JSON.stringify(d), redirect: 'follow' })
       .then(function (r) { if (!r.ok) throw new Error('HTTP ' + r.status); return r.json(); });
   }
-  function api(aksi, data, coba) {
-    var d = Object.assign({ aksi: aksi, reqId: Date.now().toString(36) + (++nomorReq), origin: location.origin }, data || {});
-    if (PRATINJAU) return Promise.resolve(Pratinjau.layani(d));
-    coba = coba == null ? 0 : coba;
+  function server(data, coba) {
+    var d = Object.assign({ reqId: Date.now().toString(36) + (++nomorReq), origin: location.origin }, data);
     var jalan = LEWAT_FORM ? lewatForm(d) : lewatFetch(d);
     return jalan.catch(function (e) {
-      if (coba > 0) return new Promise(function (r) { setTimeout(r, 1500); }).then(function () { return api(aksi, data, coba - 1); });
+      if (coba > 0) return new Promise(function (r) { setTimeout(r, 1500); }).then(function () { return server(data, coba - 1); });
       throw e;
     });
+  }
+  function api(aksi, data, coba) {
+    var d = Object.assign({ aksi: aksi }, data || {});
+    if (PRATINJAU || aksi === 'info' || aksi === 'simpan') return Promise.resolve(Pratinjau.layani(d));
+    coba = coba == null ? 0 : coba;
+    if (aksi === 'masuk') {
+      return server({ aksi: 'masuk', kuis: DATA.id, kelas: d.kelas, nama: d.nama, token: d.token }, coba).then(function (r) {
+        return r && r.ok ? Pratinjau.layani(d) : (r || { ok: false, pesan: 'Server tidak menjawab.' });
+      });
+    }
+    if (aksi === 'kirim') {
+      var h = Pratinjau.layani(d), uraian = {};
+      h.uraian.forEach(function (u) { uraian[u.no] = u.jawab; });
+      return server({ aksi: 'kirim', kuis: DATA.id, judul: DATA.judul, kelas: S.kelas, nama: S.nama, token: S.token,
+        nilai: h.nilai, penuh: h.penuh, jumlah: h.jumlah, kktp: DATA.kktp, tuntas: h.tuntas, skor: h.skor, uraian: uraian,
+        jawaban: d.jawaban, ragu: d.ragu, keluar: d.keluar, otomatis: d.otomatis,
+        lamaMenit: S.mulaiPada ? Math.round((Date.now() - S.mulaiPada) / 6000) / 10 : '' }, coba).then(function (r) {
+        if (!r || !r.ok) return r || { ok: false, pesan: 'Server tidak menjawab.' };
+        return h;
+      });
+    }
+    return Promise.resolve({ ok: false });
   }
 
   /* ===================== layar ===================== */
@@ -537,10 +548,7 @@ dialog::backdrop{background:rgba(24,33,61,.45)}
       var p0 = el('option', '', 'Pilih kelas'); p0.value = ''; k.appendChild(p0);
       (r.kelas || []).forEach(function (x) { var o = el('option', '', x); o.value = x; k.appendChild(o); });
       var lama = lokal(SIMPAN + 'identitas');
-      if (lama) { k.value = lama.kelas || ''; $('inAbsen').value = lama.absen || ''; $('inNama').value = lama.nama || ''; }
-      var pin = r.mode === 'pin';
-      $('medanPin').hidden = !pin; $('medanNama').hidden = pin;
-      $('inPin').required = pin; $('inNama').required = !pin;
+      if (lama) { k.value = lama.kelas || ''; $('inNama').value = lama.nama || ''; }
       $('infoDurasi').textContent = 'Waktu: ' + r.durasi + ' menit, ' + r.jumlahSoal + ' soal. Jawaban tersimpan otomatis. Bila koneksi terputus, masuk lagi dengan data yang sama.';
       if (r.status !== 'BUKA') tampilGalat('Kuis belum dibuka. Tunggu aba-aba guru, lalu tekan Mulai mengerjakan.');
       layar('layarMasuk');
@@ -552,27 +560,28 @@ dialog::backdrop{background:rgba(24,33,61,.45)}
 
   $('formMasuk').addEventListener('submit', function (e) {
     e.preventDefault();
-    var d = { kelas: $('inKelas').value, absen: $('inAbsen').value.trim(), nama: $('inNama').value.trim(), pin: $('inPin').value.trim(), token: $('inToken').value.trim() };
-    var kosong = !d.kelas ? 'inKelas' : !d.absen ? 'inAbsen' : (!$('medanNama').hidden && d.nama.length < 2) ? 'inNama' : (!$('medanPin').hidden && !d.pin) ? 'inPin' : (!$('medanToken').hidden && !d.token) ? 'inToken' : null;
+    var d = { kelas: $('inKelas').value, nama: $('inNama').value.replace(/\s+/g, ' ').trim(), token: $('inToken').value.trim().toUpperCase() };
+    var kosong = !d.kelas ? 'inKelas' : d.nama.length < 3 ? 'inNama' : (!$('medanToken').hidden && !d.token) ? 'inToken' : null;
     if (kosong) {
       var label = document.querySelector('label[for="' + kosong + '"]').textContent;
-      tampilGalat(label + ' belum diisi.'); $(kosong).focus(); return;
+      tampilGalat(kosong === 'inNama' && d.nama ? 'Tulis nama lengkap, minimal 3 huruf.' : label + ' belum diisi.'); $(kosong).focus(); return;
     }
     tampilGalat('');
     var b = $('btnMasuk'); b.disabled = true; b.textContent = 'Memeriksa…';
     api('masuk', d, 1).then(function (r) {
-      if (!r.ok) { tampilGalat(r.pesan || 'Gagal masuk.'); $(/PIN/.test(r.pesan) ? 'inPin' : /nama/i.test(r.pesan) ? 'inNama' : /Kelas|absen/.test(r.pesan) ? 'inAbsen' : 'inToken').focus(); return; }
-      lokal(SIMPAN + 'identitas', { kelas: d.kelas, absen: d.absen, nama: d.nama });
+      if (!r.ok) { tampilGalat(r.pesan || 'Gagal masuk.'); $(/nama/i.test(r.pesan) ? 'inNama' : /kelas/i.test(r.pesan) ? 'inKelas' : 'inToken').focus(); return; }
+      lokal(SIMPAN + 'identitas', { kelas: d.kelas, nama: d.nama });
+      S.token = d.token;
       mulai(r);
     }).catch(function () {
       tampilGalat('Server tidak menjawab. Periksa koneksi, lalu coba lagi.');
     }).then(function () { b.disabled = false; b.textContent = 'Mulai mengerjakan'; });
   });
-  $('btnUlang').addEventListener('click', muatInfo);
+  $('btnUlang').addEventListener('click', function () { var f = S.ulangKirim; S.ulangKirim = null; if (f) f(); else muatInfo(); });
 
   /* ===================== mengerjakan ===================== */
   function mulai(r) {
-    S.sesi = r.sesi; S.soal = r.soal; S.jawab = r.jawaban || {}; S.ragu = r.ragu || {};
+    S.sesi = r.sesi; S.nama = r.nama; S.kelas = r.kelas; S.mulaiPada = r.mulaiPada; S.soal = r.soal; S.jawab = r.jawaban || {}; S.ragu = r.ragu || {};
     var cad = lokal(SIMPAN + r.sesi);
     if (cad && cad.jawab) { Object.assign(S.jawab, cad.jawab); Object.assign(S.ragu, cad.ragu || {}); S.keluar = cad.keluar || 0; S.kotor = true; }
     S.batas = Date.now() + r.sisa * 1000;
@@ -904,13 +913,13 @@ dialog::backdrop{background:rgba(24,33,61,.45)}
     pesan(otomatis ? 'Waktu habis' : 'Mengirim jawaban', 'Jawabanmu sedang dikirim. Jangan tutup halaman ini.');
     api('kirim', { sesi: S.sesi, jawaban: S.jawab, ragu: S.ragu, keluar: S.keluar, otomatis: !!otomatis }, 2).then(function (r) {
       if (!r.ok) throw new Error(r.pesan || 'gagal');
-      S.terkirim = true; lokal(SIMPAN + S.sesi, null);
+      S.terkirim = true; lokal(SIMPAN + S.sesi, null); lokal(SIMPAN + 'mulai_' + S.sesi, null);
       tampilHasil(r);
     }).catch(function (e) {
       S.mengirim = false;
       pesan('Jawaban belum terkirim', (e && e.message && e.message !== 'gagal' && !/HTTP|fetch|waktu/i.test(e.message) ? e.message + ' ' : '') +
         'Jawabanmu tetap tersimpan di perangkat ini. Periksa koneksi, lalu tekan Coba lagi.', true);
-      $('btnUlang').onclick = function () { $('btnUlang').onclick = null; kirim(otomatis); };
+      S.ulangKirim = function () { kirim(otomatis); };
     });
   }
   function tampilHasil(r) {
@@ -964,32 +973,34 @@ dialog::backdrop{background:rgba(24,33,61,.45)}
       var self = this;
       if (d.aksi === 'info') return { ok: true, judul: DATA.judul, status: 'BUKA', mode: 'terbuka', kelas: DATA.kelas, durasi: DATA.durasi, jumlahSoal: this.soal.length };
       if (d.aksi === 'masuk') {
-        var sesi = DATA.id + '_' + d.kelas + '_' + d.absen, km = SIMPAN + 'mulai_' + sesi, t0 = lokal(km);
+        var sesi = DATA.id + '_' + d.kelas + '_' + (normal(d.nama) || 'siswa'), km = SIMPAN + 'mulai_' + sesi, t0 = lokal(km);
         if (!t0) { t0 = Date.now(); lokal(km, t0); }
         var sisa = Math.max(1, Math.round(DATA.durasi * 60 - (Date.now() - t0) / 1000));
-        return { ok: true, sesi: sesi, nama: d.nama || 'Siswa', kelas: d.kelas, sisa: sisa, lanjut: Date.now() - t0 > 5000,
+        return { ok: true, sesi: sesi, nama: d.nama || 'Siswa', kelas: d.kelas, sisa: sisa, mulaiPada: t0, lanjut: Date.now() - t0 > 5000,
           soal: this.soal.map(function (q) { return { no: q.no, tipe: q.tipe, soal: q.soal, opsi: q.opsi, pilihan: q.pilihan }; }), jawaban: {}, ragu: {} };
       }
       if (d.aksi === 'simpan') return { ok: true, sisa: Math.max(0, Math.round((S.batas - Date.now()) / 1000)) };
       if (d.aksi === 'kirim') {
-        var tot = 0, n = 0, penuh = 0, materi = {}, urutan = [], uraian = [];
+        var tot = 0, n = 0, penuh = 0, materi = {}, urutan = [], uraian = [], skor = {};
         this.soal.forEach(function (q) {
           var j = d.jawaban[String(q.no)], s = self.skor(q, j);
           if (s === null) { uraian.push({ no: q.no, jawab: j || '' }); return; }
-          tot += s; n++; if (s === 1) penuh++;
+          skor[q.no] = Math.round(s * 100) / 100; tot += s; n++; if (s === 1) penuh++;
           var m = q.materi || 'Umum'; if (!materi[m]) { materi[m] = [0, 0]; urutan.push(m); } materi[m][0] += s; materi[m][1]++;
         });
-        lokal(SIMPAN + 'mulai_' + d.sesi, null);
         var nilai = n ? Math.round(tot / n * 1000) / 10 : 0;
         return { ok: true, selesai: true, tampil: true, nilai: nilai, penuh: penuh, jumlah: n, kktp: DATA.kktp, tuntas: nilai >= DATA.kktp,
           catatan: uraian.length ? 'Nilai ini untuk soal pilihan, menjodohkan, dan isian. Soal uraian nomor ' + uraian.map(function (u) { return u.no; }).join(', ') + ' dinilai guru.' : '',
-          perMateri: urutan.map(function (m) { return { materi: m, persen: Math.round(materi[m][0] / materi[m][1] * 100) }; }), uraian: uraian };
+          perMateri: urutan.map(function (m) { return { materi: m, persen: Math.round(materi[m][0] / materi[m][1] * 100) }; }), uraian: uraian, skor: skor };
       }
       return { ok: false };
     }
   };
 
-  if (PRATINJAU) { $('pitaPratinjau').hidden = false; $('medanToken').hidden = true; $('inToken').required = false; }
+  if (PRATINJAU) {
+    $('pitaPratinjau').hidden = false; $('medanToken').hidden = true; $('inToken').required = false;
+    if (CFG.ENDPOINT) $('pitaPratinjau').textContent = 'Pratinjau guru: jawaban tidak dikirim ke Google Sheet.';
+  }
   muatInfo();
 })();
 </script>
