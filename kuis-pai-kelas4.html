@@ -19,9 +19,10 @@
   /* Bank soal. Tipe: PG (pilihan ganda), PGK (pilihan ganda kompleks), BS (benar/salah),
      JD (menjodohkan: opsi = kolom kiri, pilihan = kolom kanan, kunci = huruf pilihan untuk tiap baris),
      IS (isian singkat: terima = jawaban persis, kataKunci = cukup memuat salah satu kata), UR (uraian, dinilai guru).
-     Teks Arab ditulis {{ar:...}}. */
+     Teks Arab ditulis {{ar:...}}. tampilkanNilai: true = nilai ditampilkan di akhir (bawaan false = disembunyikan;
+     hanya mode mandiri. Bila tersambung ke Google Sheet, kolom "Tampilkan nilai" di tab Pengaturan yang berlaku). */
   window.KUIS_DATA = {
-    id: 'pai4', judul: 'Sumatif Akhir Semester PAI Kelas IV', kelas: ['4A', '4B'], durasi: 90, kktp: 75,
+    id: 'pai4', judul: 'Sumatif Akhir Semester PAI Kelas IV', kelas: ['4A', '4B'], durasi: 90, kktp: 75, tampilkanNilai: false,
     soal: [
       { no: 1, tipe: 'PG', materi: 'Al-Qur\'an', soal: 'Perhatikan potongan ayat Surah An-Nasr berikut:\n{{ar:وَرَأَيْتَ النَّاسَ يَدْخُلُونَ فِي دِينِ اللَّهِ أَفْوَاجًا}}\nPada lafaz {{ar:أَفْوَاجًا}} yang diwasalkan (dihubungkan) dengan ayat berikutnya terdapat hukum bacaan tajwid.\nJika nun sukun atau tanwin bertemu dengan huruf mim ({{ar:م}}), nun ({{ar:ن}}), wau ({{ar:و}}), atau ya ({{ar:ي}}), maka hukum bacaannya adalah ....',
         opsi: [{ k: 'A', t: 'Iqlab' }, { k: 'B', t: 'Izhar Halqi' }, { k: 'C', t: 'Idgam Bigunnah' }, { k: 'D', t: 'Idgam Bilagunnah' }], kunci: 'C' },
@@ -534,6 +535,7 @@ dialog::backdrop{background:rgba(24,33,61,.45)}
         jawaban: d.jawaban, ragu: d.ragu, keluar: d.keluar, otomatis: d.otomatis,
         lamaMenit: S.mulaiPada ? Math.round((Date.now() - S.mulaiPada) / 6000) / 10 : '' }, coba).then(function (r) {
         if (!r || !r.ok) return r || { ok: false, pesan: 'Server tidak menjawab.' };
+        h.tampil = !!r.tampilkanNilai;
         return h;
       });
     }
@@ -1013,7 +1015,7 @@ dialog::backdrop{background:rgba(24,33,61,.45)}
           var m = q.materi || 'Umum'; if (!materi[m]) { materi[m] = [0, 0]; urutan.push(m); } materi[m][0] += s; materi[m][1]++;
         });
         var nilai = n ? Math.round(tot / n * 1000) / 10 : 0;
-        return { ok: true, selesai: true, tampil: true, nilai: nilai, penuh: penuh, jumlah: n, kktp: DATA.kktp, tuntas: nilai >= DATA.kktp,
+        return { ok: true, selesai: true, tampil: !!DATA.tampilkanNilai, nilai: nilai, penuh: penuh, jumlah: n, kktp: DATA.kktp, tuntas: nilai >= DATA.kktp,
           catatan: uraian.length ? 'Nilai ini untuk soal pilihan, menjodohkan, dan isian. Soal uraian nomor ' + uraian.map(function (u) { return u.no; }).join(', ') + ' dinilai guru.' : '',
           perMateri: urutan.map(function (m) { return { materi: m, persen: Math.round(materi[m][0] / materi[m][1] * 100) }; }), uraian: uraian, skor: skor };
       }
