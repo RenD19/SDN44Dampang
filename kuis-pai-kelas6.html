@@ -19,9 +19,10 @@
   /* Bank soal. Tipe: PG (pilihan ganda), PGK (pilihan ganda kompleks), BS (benar/salah),
      JD (menjodohkan: opsi = kolom kiri, pilihan = kolom kanan, kunci = huruf pilihan untuk tiap baris),
      IS (isian singkat: terima = jawaban persis, kataKunci = cukup memuat salah satu kata), UR (uraian, dinilai guru).
-     Teks Arab ditulis {{ar:...}}. */
+     Teks Arab ditulis {{ar:...}}. tampilkanNilai: true = nilai ditampilkan di akhir (bawaan false = disembunyikan;
+     hanya mode mandiri. Bila tersambung ke Google Sheet, kolom "Tampilkan nilai" di tab Pengaturan yang berlaku). */
   window.KUIS_DATA = {
-    id: 'pai6', judul: 'Penilaian Akhir Semester PAI Kelas VI', kelas: ['6A', '6B'], durasi: 90, kktp: 75,
+    id: 'pai6', judul: 'Penilaian Akhir Semester PAI Kelas VI', kelas: ['6A', '6B'], durasi: 90, kktp: 75, tampilkanNilai: false,
     soal: [
       { no: 1, tipe: 'PG', materi: 'Al-Qur\'an', soal: 'Zaid adalah siswa kelas 6. Sering kali ia merasa kesulitan dalam memahami pelajaran Matematika. Namun, ia selalu teringat ayat kelima dan keenam dalam Surah Al-Insyirah: "Fa inna ma\'al \'usri yusra, inna ma\'al \'usri yusra". Ia sadar bahwa di balik setiap kesulitan pasti ada kemudahan, asalkan ia rajin berusaha dan berdoa.\nBerdasarkan kisah tersebut, makna kandungan utama Surah Al-Insyirah ayat 5–6 adalah ....',
         opsi: [{ k: 'A', t: 'Manusia pasti akan selalu hidup dalam kesusahan tanpa henti' }, { k: 'B', t: 'Di balik setiap kesulitan hidup pasti ada kemudahan yang menyertainya' }, { k: 'C', t: 'Kesulitan hanya akan menimpa orang-orang yang malas belajar' }, { k: 'D', t: 'Kemudahan hidup bisa diraih tanpa harus melalui usaha dan doa' }], kunci: 'B' },
@@ -534,6 +535,7 @@ dialog::backdrop{background:rgba(24,33,61,.45)}
         jawaban: d.jawaban, ragu: d.ragu, keluar: d.keluar, otomatis: d.otomatis,
         lamaMenit: S.mulaiPada ? Math.round((Date.now() - S.mulaiPada) / 6000) / 10 : '' }, coba).then(function (r) {
         if (!r || !r.ok) return r || { ok: false, pesan: 'Server tidak menjawab.' };
+        h.tampil = !!r.tampilkanNilai;
         return h;
       });
     }
@@ -1013,7 +1015,7 @@ dialog::backdrop{background:rgba(24,33,61,.45)}
           var m = q.materi || 'Umum'; if (!materi[m]) { materi[m] = [0, 0]; urutan.push(m); } materi[m][0] += s; materi[m][1]++;
         });
         var nilai = n ? Math.round(tot / n * 1000) / 10 : 0;
-        return { ok: true, selesai: true, tampil: true, nilai: nilai, penuh: penuh, jumlah: n, kktp: DATA.kktp, tuntas: nilai >= DATA.kktp,
+        return { ok: true, selesai: true, tampil: !!DATA.tampilkanNilai, nilai: nilai, penuh: penuh, jumlah: n, kktp: DATA.kktp, tuntas: nilai >= DATA.kktp,
           catatan: uraian.length ? 'Nilai ini untuk soal pilihan, menjodohkan, dan isian. Soal uraian nomor ' + uraian.map(function (u) { return u.no; }).join(', ') + ' dinilai guru.' : '',
           perMateri: urutan.map(function (m) { return { materi: m, persen: Math.round(materi[m][0] / materi[m][1] * 100) }; }), uraian: uraian, skor: skor };
       }
