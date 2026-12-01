@@ -43,6 +43,15 @@ Jika Sheet Anda dibuat sebelum ada kolom **Tampilkan nilai** atau **Durasi (meni
 ## Isi tab kelas
 Setiap siswa yang mengirim jawaban menjadi satu baris berisi: waktu kirim, nama, kelas, nilai otomatis (soal 1 sampai 16), status tuntas, lama mengerjakan, berapa kali keluar dari halaman, skor per soal, dan jawaban uraian 17 sampai 20 untuk dinilai guru.
 
+Penskoran mengikuti pedoman di kunci jawaban: pilihan ganda 1, pilihan ganda kompleks dan benar/salah 2, menjodohkan 3, isian singkat 2, uraian 0 sampai 5 (skor maksimal 52).
+
+- **Skor n**: skor soal nomor n yang sudah berbobot (misalnya menjodohkan 3 × pasangan benar ÷ 4).
+- **Nilai otomatis**: skor soal 1 sampai 16 ÷ 32 × 100. Status tuntas memakai nilai ini.
+- **Skor uraian 17 sampai 20**: diisi guru (0 sampai 5) sesuai rubrik.
+- **Nilai akhir**: dihitung otomatis oleh Sheet = (skor otomatis + skor uraian) ÷ 52 × 100, langsung berubah setelah guru mengisi skor uraian.
+
+Kolom penskoran ini memerlukan `Kode.gs` terbaru: tempel ulang, simpan, lalu **Deploy → Manage deployments → Edit → Version: New version → Deploy** (URL tetap sama). Judul kolom dibuat saat jawaban pertama masuk ke tab kelas, jadi hapus dulu baris uji coba lama (termasuk baris judulnya) di tab kelas sebelum ujian dimulai.
+
 - Satu nama hanya bisa mengirim **sekali** per kuis. Jika siswa perlu mengulang, hapus barisnya di tab kelas.
 - Jika kode script diubah, deploy ulang lewat **Deploy → Manage deployments → Edit → Version: New version** supaya URL-nya tetap sama.
 

@@ -20,9 +20,12 @@
      JD (menjodohkan: opsi = kolom kiri, pilihan = kolom kanan, kunci = huruf pilihan untuk tiap baris),
      IS (isian singkat: terima = jawaban persis, kataKunci = cukup memuat salah satu kata), UR (uraian, dinilai guru).
      Teks Arab ditulis {{ar:...}}. tampilkanNilai: true = nilai ditampilkan di akhir (bawaan false = disembunyikan;
-     hanya mode mandiri. Bila tersambung ke Google Sheet, kolom "Tampilkan nilai" di tab Pengaturan yang berlaku). */
+     hanya mode mandiri. Bila tersambung ke Google Sheet, kolom "Tampilkan nilai" di tab Pengaturan yang berlaku).
+     bobot = skor maksimal per tipe soal sesuai pedoman penskoran (boleh ditimpa per soal dengan bobot: n).
+     Nilai otomatis = skor soal 1–16 ÷ skor maksimalnya × 100. Nilai akhir = (skor otomatis + skor uraian) ÷ jumlah bobot × 100. */
   window.KUIS_DATA = {
     id: 'pai5', judul: 'Sumatif Akhir Semester PAI Kelas V', kelas: ['5A', '5B'], durasi: 90, kktp: 75, tampilkanNilai: false,
+    bobot: { PG: 1, PGK: 2, BS: 2, JD: 3, IS: 2, UR: 5 },
     soal: [
       { no: 1, tipe: 'PG', materi: 'Al-Qur\'an', soal: 'Fajar membaca Q.S. Al-Fil ayat 1. Gurunya meminta Fajar membaca huruf mim sukun pada lafaz berikut dengan jelas, tanpa dengung.\n{{ar:أَلَمْ تَرَ كَيْفَ فَعَلَ رَبُّكَ}}\nHukum bacaan mim sukun pada lafaz {{ar:أَلَمْ تَرَ}} adalah ....',
         opsi: [{ k: 'A', t: 'Ikhfa syafawi' }, { k: 'B', t: 'Idgam mimi' }, { k: 'C', t: 'Izhar syafawi' }, { k: 'D', t: 'Iqlab' }], kunci: 'C' },
@@ -538,6 +541,7 @@ dialog::backdrop{background:rgba(24,33,61,.45)}
       h.uraian.forEach(function (u) { uraian[u.no] = u.jawab; });
       return server({ aksi: 'kirim', kuis: DATA.id, judul: DATA.judul, kelas: S.kelas, nama: S.nama, token: S.token,
         nilai: h.nilai, penuh: h.penuh, jumlah: h.jumlah, kktp: DATA.kktp, tuntas: h.tuntas, skor: h.skor, uraian: uraian,
+        skorOtomatis: h.skorOtomatis, skorOtomatisMaks: h.skorOtomatisMaks, skorMaks: h.skorMaks, bobotUraian: h.bobotUraian,
         jawaban: d.jawaban, ragu: d.ragu, keluar: d.keluar, otomatis: d.otomatis,
         lamaMenit: S.mulaiPada ? Math.round((Date.now() - S.mulaiPada) / 6000) / 10 : '' }, coba).then(function (r) {
         if (!r || !r.ok) return r || { ok: false, pesan: 'Server tidak menjawab.' };
@@ -990,6 +994,7 @@ dialog::backdrop{background:rgba(24,33,61,.45)}
   function normal(t) { return String(t || '').toLowerCase().normalize('NFKD').replace(/[̀-ͯ]/g, '').replace(/[^a-z0-9]/g, ''); }
   var Pratinjau = {
     soal: DATA.soal,
+    bobot: function (q) { return Number(q.bobot) || Number((DATA.bobot || {})[q.tipe]) || 1; },
     skor: function (q, j) {
       if (q.tipe === 'PG') return j === q.kunci ? 1 : 0;
       if (q.tipe === 'PGK') { var p = String(j || ''), b = p.split('').filter(function (c) { return q.kunci.indexOf(c) >= 0; }).length; return Math.max(0, (b - (p.length - b)) / q.kunci.length); }
@@ -1013,16 +1018,19 @@ dialog::backdrop{background:rgba(24,33,61,.45)}
       }
       if (d.aksi === 'simpan') return { ok: true, sisa: Math.max(0, Math.round((S.batas - Date.now()) / 1000)) };
       if (d.aksi === 'kirim') {
-        var tot = 0, n = 0, penuh = 0, materi = {}, urutan = [], uraian = [], skor = {};
+        var tot = 0, maks = 0, skorMaks = 0, n = 0, penuh = 0, materi = {}, urutan = [], uraian = [], skor = {};
         this.soal.forEach(function (q) {
-          var j = d.jawaban[String(q.no)], s = self.skor(q, j);
+          var j = d.jawaban[String(q.no)], s = self.skor(q, j), b = self.bobot(q);
+          skorMaks += b;
           if (s === null) { uraian.push({ no: q.no, jawab: j || '' }); return; }
-          skor[q.no] = Math.round(s * 100) / 100; tot += s; n++; if (s === 1) penuh++;
-          var m = q.materi || 'Umum'; if (!materi[m]) { materi[m] = [0, 0]; urutan.push(m); } materi[m][0] += s; materi[m][1]++;
+          var poin = s * b;   // contoh: menjodohkan 3 × pasangan benar ÷ 4
+          skor[q.no] = Math.round(poin * 100) / 100; tot += poin; maks += b; n++; if (s === 1) penuh++;
+          var m = q.materi || 'Umum'; if (!materi[m]) { materi[m] = [0, 0]; urutan.push(m); } materi[m][0] += poin; materi[m][1] += b;
         });
-        var nilai = n ? Math.round(tot / n * 1000) / 10 : 0;
+        var nilai = maks ? Math.round(tot / maks * 1000) / 10 : 0;
         return { ok: true, selesai: true, tampil: !!DATA.tampilkanNilai, nilai: nilai, penuh: penuh, jumlah: n, kktp: DATA.kktp, tuntas: nilai >= DATA.kktp,
-          catatan: uraian.length ? 'Nilai ini untuk soal pilihan, menjodohkan, dan isian. Soal uraian nomor ' + uraian.map(function (u) { return u.no; }).join(', ') + ' dinilai guru.' : '',
+          skorOtomatis: Math.round(tot * 100) / 100, skorOtomatisMaks: maks, skorMaks: skorMaks, bobotUraian: uraian.map(function (u) { return self.bobot(self.soal.filter(function (q) { return q.no === u.no; })[0]); }),
+          catatan: uraian.length ? 'Nilai ini untuk soal pilihan, menjodohkan, dan isian (skor ' + String(Math.round(tot * 100) / 100).replace('.', ',') + ' dari ' + maks + '). Soal uraian nomor ' + uraian.map(function (u) { return u.no; }).join(', ') + ' dinilai guru.' : '',
           perMateri: urutan.map(function (m) { return { materi: m, persen: Math.round(materi[m][0] / materi[m][1] * 100) }; }), uraian: uraian, skor: skor };
       }
       return { ok: false };
