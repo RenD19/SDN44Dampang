@@ -106,7 +106,13 @@ function layani_(d) {
       var skor = d.skor || {}, uraian = d.uraian || {};
       var noSkor = Object.keys(skor).map(Number).sort(function (a, b) { return a - b; });
       var noUraian = Object.keys(uraian).map(Number).sort(function (a, b) { return a - b; });
-      var kepala = KOLOM_TETAP.concat(noSkor.map(function (n) { return 'Skor ' + n; }), noUraian.map(function (n) { return 'Uraian ' + n; }), ['Jawaban (data)']);
+      // Pedoman penskoran: skor per soal sudah berbobot (PG 1, PG kompleks/benar-salah 2, menjodohkan 3, isian 2).
+      // Guru mengisi kolom "Skor uraian n" (0 sampai bobotnya, bawaan 5); kolom "Nilai akhir" menghitung sendiri
+      // = (skor otomatis + skor uraian) ÷ skor maksimal × 100.
+      var pakaiBobot = Number(d.skorMaks) > 0, bobotUr = d.bobotUraian || [];
+      var kepala = KOLOM_TETAP.concat(noSkor.map(function (n) { return 'Skor ' + n; }), noUraian.map(function (n) { return 'Uraian ' + n; }),
+        pakaiBobot ? ['Skor otomatis (maks ' + (Number(d.skorOtomatisMaks) || 0) + ')'].concat(noUraian.map(function (n, i) { return 'Skor uraian ' + n + ' (0-' + (Number(bobotUr[i]) || 5) + ')'; }), ['Nilai akhir (dari ' + Number(d.skorMaks) + ')']) : [],
+        ['Jawaban (data)']);
       if (sh.getLastRow() === 0) {
         sh.appendRow(kepala);
         sh.getRange(1, 1, 1, kepala.length).setFontWeight('bold');
@@ -115,8 +121,15 @@ function layani_(d) {
       var baris = [new Date(), nama, kelas, kuis.judul, Number(d.nilai) || 0, Number(d.penuh) || 0, Number(d.jumlah) || 0,
         d.tuntas ? 'Ya' : 'Belum', d.lamaMenit === '' ? '' : Number(d.lamaMenit), Number(d.keluar) || 0, d.otomatis ? 'Ya' : 'Tidak']
         .concat(noSkor.map(function (n) { return Number(skor[n]); }), noUraian.map(function (n) { return String(uraian[n] || '').slice(0, 5000); }),
+          pakaiBobot ? [Number(d.skorOtomatis) || 0].concat(noUraian.map(function () { return ''; }), ['']) : [],
           [JSON.stringify(d.jawaban || {}).slice(0, 45000)]);
       sh.appendRow(baris.map(aman_));
+      if (pakaiBobot) {
+        var r = sh.getLastRow(), kOto = KOLOM_TETAP.length + noSkor.length + noUraian.length + 1, kAkhir = kOto + noUraian.length + 1;
+        var sel = function (k) { return sh.getRange(r, k).getA1Notation(); };
+        var jumlahUr = noUraian.length ? '+SUM(' + sel(kOto + 1) + ':' + sel(kOto + noUraian.length) + ')' : '';
+        sh.getRange(r, kAkhir).setFormula('=ROUND((' + sel(kOto) + jumlahUr + ')/' + Number(d.skorMaks) + '*100,1)');
+      }
       return { ok: true, tampilkanNilai: atur.tampilkan };
     } finally {
       kunci.releaseLock();
