@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="format-detection" content="telephone=no">
 <meta name="robots" content="noindex">
-<title>Sumatif Akhir Semester PAI Kelas IV</title>
+<title>Sumatif Akhir Semester PAI Kelas V</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Amiri:wght@400;700&display=swap" rel="stylesheet">
@@ -14,7 +14,7 @@
      Nilai di bawah adalah cadangan bila config-kuis.js gagal dimuat. Kosong = mode mandiri. */
   window.KUIS_CONFIG = { ENDPOINT: "https://script.google.com/macros/s/AKfycbx64wGhylr1sD8Z4MfGOycz3yN0MtMZY7VIgZ47jEK1AdKJk_FEDirLB6Vi0PNOyVJS/exec" };
 </script>
-<script src="config-kuis.js?v=3"></script>
+<script src="../config-kuis.js?v=3"></script>
 <script>
   /* Bank soal. Tipe: PG (pilihan ganda), PGK (pilihan ganda kompleks), BS (benar/salah),
      JD (menjodohkan: opsi = kolom kiri, pilihan = kolom kanan, kunci = huruf pilihan untuk tiap baris),
@@ -24,45 +24,45 @@
      bobot = skor maksimal per tipe soal sesuai pedoman penskoran (boleh ditimpa per soal dengan bobot: n).
      Nilai otomatis = skor soal 1–16 ÷ skor maksimalnya × 100. Nilai akhir = (skor otomatis + skor uraian) ÷ jumlah bobot × 100. */
   window.KUIS_DATA = {
-    id: 'pai4', judul: 'Sumatif Akhir Semester PAI Kelas IV', kelas: ['4A'], durasi: 90, kktp: 75, tampilkanNilai: false,
+    id: 'pai5_2', judul: 'Sumatif Akhir Semester PAI Kelas V', kelas: ['5A', '5B'], durasi: 90, kktp: 75, tampilkanNilai: false,
     bobot: { PG: 1, PGK: 2, BS: 2, JD: 3, IS: 2, UR: 5 },
     soal: [
-      { no: 1, tipe: 'PG', materi: 'Al-Qur\'an', soal: 'Saat mengaji di TPA, Rina membaca lafaz berikut. Ustazah mengingatkan agar bunyi nun sukun dimasukkan ke huruf wau sambil berdengung.\n{{ar:مِنْ وَالٍ}}\nHukum bacaan pada lafaz tersebut adalah ....',
-        opsi: [{ k: 'A', t: 'Izhar halqi' }, { k: 'B', t: 'Idgam bigunnah' }, { k: 'C', t: 'Idgam bilagunnah' }, { k: 'D', t: 'Ikhfa haqiqi' }], kunci: 'B' },
-      { no: 2, tipe: 'PG', materi: 'Asmaul Husna', soal: 'Dimas tidak sengaja memecahkan gelas kesayangan ibunya. Ia segera meminta maaf dan berjanji lebih berhati-hati. Ibu memaafkannya dan tidak mengungkit kesalahan itu lagi. Dimas teringat bahwa Allah juga mengampuni hamba-Nya yang bertobat.\nAsmaulhusna yang menunjukkan bahwa Allah Maha Pengampun adalah ....',
-        opsi: [{ k: 'A', t: 'al-Wahhab' }, { k: 'B', t: 'al-Latif' }, { k: 'C', t: 'al-Gaffar' }, { k: 'D', t: 'al-Fattah' }], kunci: 'C' },
-      { no: 3, tipe: 'PG', materi: 'Salat Sunah', soal: 'Setiap hari pukul 09.00 saat jam istirahat, Ahmad pergi ke musala sekolah. Ia mengerjakan salat sunah dua rakaat, lalu berdoa agar dimudahkan rezeki dan ilmunya.\nSalat sunah yang dikerjakan Ahmad adalah salat ....',
-        opsi: [{ k: 'A', t: 'duha' }, { k: 'B', t: 'tahajud' }, { k: 'C', t: 'qabliyah Subuh' }, { k: 'D', t: 'witir' }], kunci: 'A' },
-      { no: 4, tipe: 'PG', materi: 'Sejarah Nabi', soal: 'Setelah menerima wahyu, Nabi Muhammad saw. mula-mula mengajak keluarga dan sahabat terdekatnya masuk Islam secara diam-diam. Cara ini dilakukan kurang lebih selama tiga tahun.\nDakwah Nabi pada masa tersebut disebut dakwah ....',
-        opsi: [{ k: 'A', t: 'secara terang-terangan' }, { k: 'B', t: 'melalui surat kepada para raja' }, { k: 'C', t: 'dengan peperangan' }, { k: 'D', t: 'secara sembunyi-sembunyi' }], kunci: 'D' },
-      { no: 5, tipe: 'BS', materi: 'Al-Qur\'an', soal: 'Perhatikan Q.S. An-Nasr berikut!\n{{ar:إِذَا جَاءَ نَصْرُ اللّٰهِ وَالْفَتْحُ}}\n{{ar:وَرَأَيْتَ النَّاسَ يَدْخُلُوْنَ فِيْ دِيْنِ اللّٰهِ أَفْوَاجًا}}\n{{ar:فَسَبِّحْ بِحَمْدِ رَبِّكَ وَاسْتَغْفِرْهُ إِنَّهٗ كَانَ تَوَّابًا}}\nTentukan Benar atau Salah setiap pernyataan berikut!',
-        opsi: [{ k: 'A', t: 'Q.S. An-Nasr terdiri atas 3 ayat.' }, { k: 'B', t: 'An-Nasr artinya "pertolongan".' }, { k: 'C', t: 'Q.S. An-Nasr adalah surah ke-112 dalam Al-Qur\'an.' }, { k: 'D', t: 'Ayat ketiga memerintahkan kita bertasbih, memuji Allah, dan memohon ampun.' }, { k: 'E', t: 'Q.S. An-Nasr mengajarkan agar kita bersikap sombong ketika menang.' }], kunci: 'BBSBS' },
-      { no: 6, tipe: 'PGK', materi: 'Akhlak', soal: 'Sepulang sekolah, Salsa melihat ibunya kelelahan memasak, sementara adiknya menangis karena mainannya rusak.\nPilihlah perilaku yang mencerminkan akhlak terpuji terhadap keluarga! (jawaban benar lebih dari satu)',
-        opsi: [{ k: 'A', t: 'Membantu ibu menyiapkan makanan dan menenangkan adik' }, { k: 'B', t: 'Berbicara dengan suara lembut kepada ayah dan ibu' }, { k: 'C', t: 'Pura-pura tidur agar tidak disuruh membantu' }, { k: 'D', t: 'Meminjamkan mainan miliknya kepada adik dengan senang hati' }, { k: 'E', t: 'Membentak adik karena tangisannya mengganggu' }], kunci: 'ABD' },
-      { no: 7, tipe: 'BS', materi: 'Salat Sunah', soal: 'Salat sunah adalah salat yang dianjurkan untuk dikerjakan. Orang yang mengerjakannya mendapat pahala.\nTentukan Benar atau Salah setiap pernyataan berikut!',
-        opsi: [{ k: 'A', t: 'Salat sunah rawatib dikerjakan sebelum atau sesudah salat fardu.' }, { k: 'B', t: 'Salat qabliyah adalah salat sunah yang dikerjakan sesudah salat fardu.' }, { k: 'C', t: 'Salat tahajud dikerjakan pada malam hari setelah bangun tidur.' }, { k: 'D', t: 'Salat duha dikerjakan sesudah salat Asar.' }, { k: 'E', t: 'Salat sunah dua rakaat sebelum Subuh termasuk rawatib yang sangat dianjurkan (muakkad).' }], kunci: 'BSBSB' },
-      { no: 8, tipe: 'PGK', materi: 'Sejarah Nabi', soal: 'Selama berdakwah di Makkah, Nabi Muhammad saw. dihina, dilempari kotoran, bahkan ditawari harta dan kedudukan agar berhenti berdakwah. Ketika berdakwah ke Thaif, beliau dilempari batu hingga terluka.\nPilihlah sikap Nabi yang dapat kita teladani! (jawaban benar lebih dari satu)',
-        opsi: [{ k: 'A', t: 'Tetap sabar ketika dihina dan disakiti' }, { k: 'B', t: 'Membalas kejahatan kaum Quraisy dengan kekerasan' }, { k: 'C', t: 'Tetap berdakwah walaupun ditawari harta dan kedudukan' }, { k: 'D', t: 'Mendoakan kebaikan bagi orang yang menyakitinya' }, { k: 'E', t: 'Berhenti berdakwah karena takut ancaman' }], kunci: 'ACD' },
-      { no: 9, tipe: 'JD', materi: 'Al-Qur\'an', soal: 'Nun sukun atau tanwin dibaca idgam apabila bertemu huruf {{ar:ي ن م و}} (bigunnah) atau {{ar:ل ر}} (bilagunnah).\nPasangkan lafaz di sebelah kiri dengan keterangan yang tepat di sebelah kanan dengan menarik garis!',
-        opsi: [{ k: 'A', t: '{{ar:مِنْ نِعْمَةٍ}}' }, { k: 'B', t: '{{ar:مِنْ رَبِّهِمْ}}' }, { k: 'C', t: '{{ar:خَيْرٌ لَّكُمْ}}' }, { k: 'D', t: '{{ar:مَنْ يَّقُوْلُ}}' }], pilihan: [{ k: 'A', t: 'Nun sukun bertemu hamzah: izhar halqi' }, { k: 'B', t: 'Nun sukun bertemu nun: idgam bigunnah' }, { k: 'C', t: 'Nun sukun bertemu ya: idgam bigunnah' }, { k: 'D', t: 'Tanwin bertemu lam: idgam bilagunnah' }, { k: 'E', t: 'Nun sukun bertemu ra: idgam bilagunnah' }], kunci: 'BEDC' },
-      { no: 10, tipe: 'JD', materi: 'Asmaul Husna', soal: 'Pasangkan asmaulhusna dengan contoh perilaku yang meneladaninya dengan menarik garis!',
-        opsi: [{ k: 'A', t: 'al-Gaffar' }, { k: 'B', t: 'al-Wahhab' }, { k: 'C', t: 'al-Fattah' }, { k: 'D', t: 'al-Latif' }], pilihan: [{ k: 'A', t: 'Menyombongkan nilai yang bagus' }, { k: 'B', t: 'Berbicara dengan lembut dan sopan' }, { k: 'C', t: 'Mudah memaafkan teman yang bersalah' }, { k: 'D', t: 'Membantu teman yang kesulitan memahami pelajaran' }, { k: 'E', t: 'Suka memberi tanpa mengharap balasan' }], kunci: 'CEDB' },
-      { no: 11, tipe: 'JD', materi: 'Akhlak', soal: 'Pasangkan situasi di sebelah kiri dengan sikap yang tepat di sebelah kanan dengan menarik garis!',
-        opsi: [{ k: 'A', t: 'Ibu terlihat lelah setelah memasak' }, { k: 'B', t: 'Ayah pulang dari bekerja' }, { k: 'C', t: 'Adik ingin meminjam pensil warna' }, { k: 'D', t: 'Kakak menasihati agar rajin belajar' }], pilihan: [{ k: 'A', t: 'Meminjamkannya dengan senang hati' }, { k: 'B', t: 'Mendengarkan dan berterima kasih atas nasihatnya' }, { k: 'C', t: 'Membantu mencuci piring dan merapikan dapur' }, { k: 'D', t: 'Pergi bermain tanpa meminta izin' }, { k: 'E', t: 'Menyambut dengan salam dan mencium tangannya' }], kunci: 'CEAB' },
-      { no: 12, tipe: 'JD', materi: 'Sejarah Nabi', soal: 'Pasangkan tokoh atau tempat di sebelah kiri dengan keterangan yang tepat di sebelah kanan dengan menarik garis!',
-        opsi: [{ k: 'A', t: 'Gua Hira' }, { k: 'B', t: 'Khadijah' }, { k: 'C', t: 'Abu Bakar as-Siddiq' }, { k: 'D', t: 'Bukit Safa' }], pilihan: [{ k: 'A', t: 'Istri Nabi yang pertama kali beriman' }, { k: 'B', t: 'Kota tujuan hijrah Nabi' }, { k: 'C', t: 'Tempat Nabi menerima wahyu pertama' }, { k: 'D', t: 'Laki-laki dewasa pertama yang masuk Islam' }, { k: 'E', t: 'Tempat Nabi menyeru kaum Quraisy secara terang-terangan' }], kunci: 'CADE' },
-      { no: 13, tipe: 'IS', materi: 'Asmaul Husna', soal: 'Allah Maha Pemberi karunia kepada hamba-Nya tanpa mengharap balasan. Asmaulhusna yang memiliki arti tersebut adalah ....',
-        kataKunci: ['wahhab', 'wahab', 'wahaab'] },
-      { no: 14, tipe: 'IS', materi: 'Akhlak', soal: 'Berbakti kepada kedua orang tua dalam bahasa Arab disebut birrul ....',
-        kataKunci: ['walidain', 'walidaini', 'walidayn', 'walidaen', 'walidein'] },
-      { no: 15, tipe: 'IS', materi: 'Salat Sunah', soal: 'Salat sunah yang dikerjakan pada malam hari setelah bangun tidur disebut salat ....',
-        kataKunci: ['tahajud', 'tahajjud', 'tahajut'] },
-      { no: 16, tipe: 'IS', materi: 'Sejarah Nabi', soal: 'Wahyu pertama yang diterima Nabi Muhammad saw. adalah Q.S. Al-\'Alaq ayat ....',
-        terima: ['1-5', '1 – 5', '1 sampai 5', '1 hingga 5', '1 s.d. 5', 'satu sampai lima', 'ayat 1-5', 'ayat 1 sampai 5'] },
-      { no: 17, tipe: 'UR', soal: 'Q.S. An-Nasr ayat 3 memerintahkan kita bertasbih, memuji Allah, dan memohon ampun ketika mendapat pertolongan dan kemenangan.\nKamu baru saja menjadi juara lomba mewarnai. Tuliskan 2 (dua) sikap yang sesuai dengan pesan ayat tersebut!' },
-      { no: 18, tipe: 'UR', soal: 'Teman sekelasmu pernah mengejekmu. Hari ini ia datang dan meminta maaf dengan sungguh-sungguh.\nBagaimana sikapmu jika ingin meneladani asmaulhusna al-Gaffar? Jelaskan alasannya!' },
-      { no: 19, tipe: 'UR', soal: 'Tuliskan 3 (tiga) contoh akhlak terpuji kepada orang tua di rumah!' },
-      { no: 20, tipe: 'UR', soal: 'Jelaskan perbedaan salat sunah qabliyah dan ba\'diyah, lalu berikan masing-masing 1 (satu) contoh!' }
+      { no: 1, tipe: 'PG', materi: 'Al-Qur\'an', soal: 'Fajar membaca Q.S. Al-Fil ayat 1. Gurunya meminta Fajar membaca huruf mim sukun pada lafaz berikut dengan jelas, tanpa dengung.\n{{ar:أَلَمْ تَرَ كَيْفَ فَعَلَ رَبُّكَ}}\nHukum bacaan mim sukun pada lafaz {{ar:أَلَمْ تَرَ}} adalah ....',
+        opsi: [{ k: 'A', t: 'Ikhfa syafawi' }, { k: 'B', t: 'Idgam mimi' }, { k: 'C', t: 'Izhar syafawi' }, { k: 'D', t: 'Iqlab' }], kunci: 'C' },
+      { no: 2, tipe: 'PG', materi: 'Asmaul Husna', soal: 'Pak Hasan seorang petani. Setiap kali panen, ia mengucapkan alhamdulillah dan membagikan sebagian hasil panennya kepada tetangga. Ia yakin Allah akan membalas setiap rasa syukur hamba-Nya dengan nikmat yang lebih banyak.\nKeyakinan Pak Hasan sesuai dengan asmaulhusna ....',
+        opsi: [{ k: 'A', t: 'al-Halim' }, { k: 'B', t: 'asy-Syakur' }, { k: 'C', t: 'al-Hakim' }, { k: 'D', t: 'al-Wadud' }], kunci: 'B' },
+      { no: 3, tipe: 'PG', materi: 'Puasa', soal: 'Setiap bulan, Aisyah berpuasa sunah pada tanggal 13, 14, dan 15 bulan Hijriah, ketika bulan sedang bersinar terang.\nPuasa sunah yang dikerjakan Aisyah disebut puasa ....',
+        opsi: [{ k: 'A', t: 'Senin Kamis' }, { k: 'B', t: 'Arafah' }, { k: 'C', t: 'Syawal' }, { k: 'D', t: 'Ayyamul bid' }], kunci: 'D' },
+      { no: 4, tipe: 'PG', materi: 'Sejarah Hijrah', soal: 'Setibanya di Madinah, Nabi Muhammad saw. mempersaudarakan kaum Muhajirin dari Makkah dengan kaum Ansar penduduk Madinah. Kaum Ansar dengan ikhlas berbagi tempat tinggal dan harta.\nTujuan utama Nabi mempersaudarakan kedua kaum tersebut adalah ....',
+        opsi: [{ k: 'A', t: 'memperkuat persatuan dan saling tolong-menolong sesama muslim' }, { k: 'B', t: 'agar kaum Muhajirin menguasai kota Madinah' }, { k: 'C', t: 'mempersiapkan kaum Ansar untuk pindah ke Makkah' }, { k: 'D', t: 'agar kaum Muhajirin tidak perlu bekerja' }], kunci: 'A' },
+      { no: 5, tipe: 'BS', materi: 'Al-Qur\'an', soal: 'Mim sukun yang bertemu huruf {{ar:ب}} dibaca ikhfa syafawi, bertemu huruf {{ar:م}} dibaca idgam mimi, dan bertemu huruf lainnya dibaca izhar syafawi.\nTentukan Benar atau Salah hukum bacaan pada setiap lafaz berikut!',
+        opsi: [{ k: 'A', t: '{{ar:وَهُمْ بِالْاٰخِرَةِ}} Hukum bacaan: Ikhfa syafawi' }, { k: 'B', t: '{{ar:لَهُمْ مَّا}} Hukum bacaan: Izhar syafawi' }, { k: 'C', t: '{{ar:كُنْتُمْ مُّؤْمِنِيْنَ}} Hukum bacaan: Idgam mimi' }, { k: 'D', t: '{{ar:هُمْ فِيْهَا}} Hukum bacaan: Ikhfa syafawi' }, { k: 'E', t: '{{ar:تَرْمِيْهِمْ بِحِجَارَةٍ}} Hukum bacaan: Ikhfa syafawi' }], kunci: 'BSBSB' },
+      { no: 6, tipe: 'PGK', materi: 'Doa dan Tawakal', soal: 'Berdoa adalah memohon kepada Allah Swt. Agar doa lebih baik, kita perlu memperhatikan adab berdoa.\nPilihlah adab berdoa yang benar! (jawaban benar lebih dari satu)',
+        opsi: [{ k: 'A', t: 'Diawali dengan memuji Allah dan bersalawat kepada Nabi' }, { k: 'B', t: 'Berdoa sambil berteriak-teriak dengan suara keras' }, { k: 'C', t: 'Mengangkat kedua tangan dan menghadap kiblat' }, { k: 'D', t: 'Yakin bahwa Allah akan mengabulkan doa' }, { k: 'E', t: 'Berdoa agar teman yang tidak disukai celaka' }], kunci: 'ACD' },
+      { no: 7, tipe: 'BS', materi: 'Puasa', soal: 'Puasa adalah menahan diri dari makan, minum, dan segala hal yang membatalkan, mulai terbit fajar hingga terbenam matahari, disertai niat.\nTentukan Benar atau Salah setiap pernyataan berikut!',
+        opsi: [{ k: 'A', t: 'Puasa Ramadan wajib bagi muslim yang balig dan berakal.' }, { k: 'B', t: 'Makan sahur termasuk sunah puasa.' }, { k: 'C', t: 'Puasa Senin dan Kamis hukumnya wajib.' }, { k: 'D', t: 'Makan dan minum dengan sengaja membatalkan puasa.' }, { k: 'E', t: 'Puasa Arafah dikerjakan pada tanggal 1 Syawal.' }], kunci: 'BBSBS' },
+      { no: 8, tipe: 'PGK', materi: 'Sejarah Hijrah', soal: 'Di Madinah, Nabi Muhammad saw. tidak hanya menjadi rasul, tetapi juga pemimpin masyarakat yang terdiri atas berbagai suku dan agama.\nPilihlah contoh kepemimpinan Nabi di Madinah! (jawaban benar lebih dari satu)',
+        opsi: [{ k: 'A', t: 'Membangun Masjid Nabawi sebagai pusat ibadah dan musyawarah' }, { k: 'B', t: 'Membuat Piagam Madinah agar seluruh penduduk hidup rukun' }, { k: 'C', t: 'Mempersaudarakan kaum Muhajirin dan Ansar' }, { k: 'D', t: 'Memutuskan setiap urusan sendiri tanpa bermusyawarah' }, { k: 'E', t: 'Membeda-bedakan perlakuan kepada penduduk karena sukunya' }], kunci: 'ABC' },
+      { no: 9, tipe: 'JD', materi: 'Al-Qur\'an', soal: 'Pasangkan ayat Q.S. Al-\'Asr di sebelah kiri dengan artinya di sebelah kanan dengan menarik garis!',
+        opsi: [{ k: 'A', t: '{{ar:وَالْعَصْرِ}}' }, { k: 'B', t: '{{ar:اِنَّ الْاِنْسَانَ لَفِيْ خُسْرٍ}}' }, { k: 'C', t: '{{ar:اِلَّا الَّذِيْنَ اٰمَنُوْا وَعَمِلُوا الصّٰلِحٰتِ}}' }, { k: 'D', t: '{{ar:وَتَوَاصَوْا بِالْحَقِّ وَتَوَاصَوْا بِالصَّبْرِ}}' }], pilihan: [{ k: 'A', t: 'serta saling menasihati untuk kebenaran dan saling menasihati untuk kesabaran.' }, { k: 'B', t: 'Demi masa.' }, { k: 'C', t: 'Sungguh, manusia berada dalam kerugian,' }, { k: 'D', t: 'kecuali orang-orang yang beriman dan mengerjakan kebajikan' }, { k: 'E', t: 'Dan Dia mengirimkan kepada mereka burung yang berbondong-bondong.' }], kunci: 'BCDA' },
+      { no: 10, tipe: 'JD', materi: 'Asmaul Husna', soal: 'Pasangkan asmaulhusna dengan artinya yang tepat dengan menarik garis!',
+        opsi: [{ k: 'A', t: 'al-Halim' }, { k: 'B', t: 'asy-Syakur' }, { k: 'C', t: 'al-Hakim' }, { k: 'D', t: 'al-Wadud' }], pilihan: [{ k: 'A', t: 'Maha Mengasihi' }, { k: 'B', t: 'Maha Pemberi Rezeki' }, { k: 'C', t: 'Maha Penyantun' }, { k: 'D', t: 'Maha Mensyukuri (membalas kebaikan)' }, { k: 'E', t: 'Maha Bijaksana' }], kunci: 'CDEA' },
+      { no: 11, tipe: 'JD', materi: 'Doa dan Tawakal', soal: 'Pasangkan istilah di sebelah kiri dengan pengertiannya di sebelah kanan dengan menarik garis!',
+        opsi: [{ k: 'A', t: 'Doa' }, { k: 'B', t: 'Tawakal' }, { k: 'C', t: 'Ikhtiar' }, { k: 'D', t: 'Mustajab' }], pilihan: [{ k: 'A', t: 'Mudah dikabulkan (doa)' }, { k: 'B', t: 'Beramal agar dipuji orang lain' }, { k: 'C', t: 'Berserah diri kepada Allah setelah berusaha' }, { k: 'D', t: 'Memohon atau meminta kepada Allah' }, { k: 'E', t: 'Usaha sungguh-sungguh untuk mencapai sesuatu' }], kunci: 'DCEA' },
+      { no: 12, tipe: 'JD', materi: 'Sejarah Hijrah', soal: 'Pasangkan nama di sebelah kiri dengan keterangan yang tepat di sebelah kanan dengan menarik garis!',
+        opsi: [{ k: 'A', t: 'Masjid Quba' }, { k: 'B', t: 'Masjid Nabawi' }, { k: 'C', t: 'Piagam Madinah' }, { k: 'D', t: 'Yatsrib' }], pilihan: [{ k: 'A', t: 'Masjid di Madinah yang menjadi pusat kegiatan umat' }, { k: 'B', t: 'Nama kota Madinah sebelum Nabi datang' }, { k: 'C', t: 'Tempat Nabi bersembunyi selama tiga hari saat hijrah' }, { k: 'D', t: 'Perjanjian agar penduduk Madinah hidup rukun dan saling menjaga' }, { k: 'E', t: 'Masjid pertama yang dibangun Nabi dalam perjalanan hijrah' }], kunci: 'EADB' },
+      { no: 13, tipe: 'IS', materi: 'Asmaul Husna', soal: 'Allah tidak tergesa-gesa menghukum hamba-Nya yang bersalah. Asmaulhusna yang berarti Allah Maha Penyantun adalah ....',
+        kataKunci: ['halim', 'haliim'] },
+      { no: 14, tipe: 'IS', materi: 'Doa dan Tawakal', soal: 'Rasulullah saw. bersabda: "Doa adalah ...." (H.R. Abu Dawud dan Tirmizi)',
+        kataKunci: ['ibadah', 'ibadat'] },
+      { no: 15, tipe: 'IS', materi: 'Puasa', soal: 'Makan dan minum sebelum terbit fajar bagi orang yang akan berpuasa disebut ....',
+        kataKunci: ['sahur', 'sahor', 'suhur', 'sahuur'] },
+      { no: 16, tipe: 'IS', materi: 'Sejarah Hijrah', soal: 'Kaum muslimin dari Makkah yang berhijrah ke Madinah disebut kaum ....',
+        kataKunci: ['muhajirin', 'muhajirun', 'muhajirn'] },
+      { no: 17, tipe: 'UR', soal: 'Banyak anak menghabiskan waktu berjam-jam bermain gim di gawai sehingga lupa belajar dan salat.\nBerdasarkan pesan Q.S. Al-\'Asr, tuliskan 3 (tiga) cara memanfaatkan waktu agar tidak termasuk orang yang merugi!' },
+      { no: 18, tipe: 'UR', soal: 'Al-Hakim artinya Allah Maha Bijaksana. Tuliskan 2 (dua) contoh perilaku meneladani al-Hakim dalam kehidupan sehari-hari!' },
+      { no: 19, tipe: 'UR', soal: 'Andi ingin menjadi juara lomba azan tingkat kecamatan.\nJelaskan apa saja yang harus dilakukan Andi dengan urutan ikhtiar, doa, dan tawakal!' },
+      { no: 20, tipe: 'UR', soal: 'Tuliskan 3 (tiga) hikmah puasa dalam kehidupan sehari-hari!' }
     ]
   };
 </script>
@@ -307,7 +307,7 @@ dialog::backdrop{background:rgba(24,33,61,.45)}
 <!-- ============ MASUK ============ -->
 <main id="layarMasuk" class="masuk" hidden>
   <p class="sekolah">SDN 44 Dampang</p>
-  <h1 id="judulMasuk">Sumatif Akhir Semester PAI Kelas IV</h1>
+  <h1 id="judulMasuk">Sumatif Akhir Semester PAI Kelas V</h1>
   <p class="sub" id="subMasuk">Awali dengan basmalah. Baca setiap soal dengan teliti sebelum menjawab.</p>
   <form class="lembar" id="formMasuk" novalidate>
     <p class="galat" id="galatMasuk" role="alert" hidden></p>
@@ -333,7 +333,7 @@ dialog::backdrop{background:rgba(24,33,61,.45)}
 <div id="layarKerja" hidden>
   <header class="kepala">
     <div class="kepala-dalam">
-      <div class="judul"><h1 id="judulKerja" style="font:inherit;margin:0">Sumatif Akhir Semester PAI Kelas IV</h1><span class="siapa" id="siapa"></span></div>
+      <div class="judul"><h1 id="judulKerja" style="font:inherit;margin:0">Sumatif Akhir Semester PAI Kelas V</h1><span class="siapa" id="siapa"></span></div>
       <button class="tombol buka-nav" id="btnBukaNav" type="button" aria-haspopup="dialog">Soal <span id="posHp">1/12</span></button>
       <div class="waktu" id="waktu" role="timer" aria-label="Sisa waktu"><small>sisa waktu</small><span id="waktuTeks">60:00</span></div>
     </div>
