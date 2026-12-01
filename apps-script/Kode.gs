@@ -4,16 +4,23 @@
  * - Sheet "Pengaturan": token, status (BUKA/TUTUP), "Tampilkan nilai" (YA/TIDAK, bawaan TIDAK = nilai disembunyikan),
  *   dan "Durasi (menit)" (bawaan 90) tiap kuis.
  *   Ubah di sini, tidak perlu deploy ulang.
- * - Sheet per kelas (4A, 5A, 5B, 6A, 6B): satu baris untuk setiap siswa yang mengirim jawaban.
+ * - Tab hasil per paket soal dan kelas, misalnya "4A Soal 1" dan "4A Soal 2": satu baris untuk setiap siswa yang mengirim jawaban.
+ *   Soal 1 = folder soal1/, Soal 2 = folder soal2/. Keduanya memakai spreadsheet yang sama.
  *
  * Cara pasang: lihat apps-script/README.md.
  */
 
 var KUIS = {
-  pai4: { judul: 'SAS PAI Kelas IV', kelas: ['4A'], tokenAwal: 'PAI4' },
-  pai5: { judul: 'SAS PAI Kelas V', kelas: ['5A', '5B'], tokenAwal: 'PAI5' },
-  pai6: { judul: 'PAS PAI Kelas VI', kelas: ['6A', '6B'], tokenAwal: 'PAI6' }
+  pai4_1: { judul: 'SAS PAI Kelas IV (Soal 1)', kelas: ['4A'], tokenAwal: 'PAI4', tab: 'Soal 1' },
+  pai5_1: { judul: 'SAS PAI Kelas V (Soal 1)', kelas: ['5A', '5B'], tokenAwal: 'PAI5', tab: 'Soal 1' },
+  pai6_1: { judul: 'PAS PAI Kelas VI (Soal 1)', kelas: ['6A', '6B'], tokenAwal: 'PAI6', tab: 'Soal 1' },
+  pai4_2: { judul: 'SAS PAI Kelas IV (Soal 2)', kelas: ['4A'], tokenAwal: 'PAI4', tab: 'Soal 2' },
+  pai5_2: { judul: 'SAS PAI Kelas V (Soal 2)', kelas: ['5A', '5B'], tokenAwal: 'PAI5', tab: 'Soal 2' },
+  pai6_2: { judul: 'PAS PAI Kelas VI (Soal 2)', kelas: ['6A', '6B'], tokenAwal: 'PAI6', tab: 'Soal 2' }
 };
+
+/** Nama tab hasil untuk satu kelas pada satu paket soal, misalnya "4A Soal 2". */
+function tab_(kuisId, kelas) { return kelas + ' ' + KUIS[kuisId].tab; }
 var SHEET_PENGATURAN = 'Pengaturan';
 var KOLOM_TAMPIL = 'Tampilkan nilai';
 var KOLOM_DURASI = 'Durasi (menit)';
@@ -28,17 +35,24 @@ function siapkan() {
   var p = ss.getSheetByName(SHEET_PENGATURAN) || ss.insertSheet(SHEET_PENGATURAN, 0);
   if (p.getLastRow() === 0) {
     p.appendRow(['Kuis', 'Judul', 'Token', 'Status', 'Catatan', KOLOM_TAMPIL, KOLOM_DURASI]);
-    Object.keys(KUIS).forEach(function (id) {
-      p.appendRow([id, KUIS[id].judul, KUIS[id].tokenAwal, 'BUKA', 'Status BUKA atau TUTUP. Token tidak membedakan huruf besar/kecil.', 'TIDAK', DURASI_AWAL]);
-    });
     p.getRange('1:1').setFontWeight('bold');
     p.setFrozenRows(1);
   }
   // Sheet lama (dibuat sebelum ada pengaturan ini): tambahkan kolom yang belum ada beserta nilai bawaannya
   tambahKolom_(p, KOLOM_TAMPIL, 'TIDAK');
   tambahKolom_(p, KOLOM_DURASI, DURASI_AWAL);
+  // Tambahkan baris kuis yang belum ada (misalnya paket Soal 1/Soal 2 baru); baris yang sudah ada tidak diubah
+  var kepala = p.getRange(1, 1, 1, p.getLastColumn()).getValues()[0];
+  var ada = p.getLastRow() > 1 ? p.getRange(2, 1, p.getLastRow() - 1, 1).getValues().map(function (r) { return String(r[0]).trim(); }) : [];
   Object.keys(KUIS).forEach(function (id) {
-    KUIS[id].kelas.forEach(function (k) { if (!ss.getSheetByName(k)) ss.insertSheet(k); });
+    if (ada.indexOf(id) >= 0) return;
+    var isi = { 'Kuis': id, 'Judul': KUIS[id].judul, 'Token': KUIS[id].tokenAwal, 'Status': 'BUKA',
+      'Catatan': 'Status BUKA atau TUTUP. Token tidak membedakan huruf besar/kecil.' };
+    isi[KOLOM_TAMPIL] = 'TIDAK'; isi[KOLOM_DURASI] = DURASI_AWAL;
+    p.appendRow(kepala.map(function (h) { return h in isi ? isi[h] : ''; }));
+  });
+  Object.keys(KUIS).forEach(function (id) {
+    KUIS[id].kelas.forEach(function (k) { if (!ss.getSheetByName(tab_(id, k))) ss.insertSheet(tab_(id, k)); });
   });
 }
 
@@ -102,7 +116,8 @@ function layani_(d) {
     kunci.waitLock(20000);
     try {
       if (sudahKirim_(kelas, d.kuis, nama)) return { ok: true, catatan: 'sudah tercatat', tampilkanNilai: atur.tampilkan };
-      var sh = SpreadsheetApp.getActiveSpreadsheet().getSheetByName(kelas) || SpreadsheetApp.getActiveSpreadsheet().insertSheet(kelas);
+      var ss = SpreadsheetApp.getActiveSpreadsheet(), namaTab = tab_(d.kuis, kelas);
+      var sh = ss.getSheetByName(namaTab) || ss.insertSheet(namaTab);
       var skor = d.skor || {}, uraian = d.uraian || {};
       var noSkor = Object.keys(skor).map(Number).sort(function (a, b) { return a - b; });
       var noUraian = Object.keys(uraian).map(Number).sort(function (a, b) { return a - b; });
@@ -152,7 +167,7 @@ function pengaturan_(id) {
 }
 
 function sudahKirim_(kelas, kuisId, nama) {
-  var sh = SpreadsheetApp.getActiveSpreadsheet().getSheetByName(kelas);
+  var sh = SpreadsheetApp.getActiveSpreadsheet().getSheetByName(tab_(kuisId, kelas));
   if (!sh || sh.getLastRow() < 2) return false;
   var judul = KUIS[kuisId].judul, cari = normal_(nama);
   var v = sh.getRange(2, 2, sh.getLastRow() - 1, 3).getValues(); // Nama, Kelas, Kuis

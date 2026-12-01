@@ -1,0 +1,72 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex">
+<title>Ujian Semester PAI</title>
+<style>
+:root{
+  --kertas:#F6F8FB; --petak:#E3E9F2; --tinta:#18213D; --tinta-2:#4B5675; --garis:#C9D2E3;
+  --pena:#2443B5; --pena-gelap:#1A3290; --pena-muda:#E7ECFA; --putih:#FFFFFF; --tepi:#7A86A3;
+  --ui:"Segoe UI", system-ui, -apple-system, Roboto, "Helvetica Neue", Arial, sans-serif;
+  --mat:Cambria, "Cambria Math", "STIX Two Text", "Times New Roman", Georgia, serif;
+  --r:10px;
+}
+*{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%}
+body{
+  margin:0; color:var(--tinta); font:16px/1.5 var(--ui);
+  background-color:var(--kertas);
+  background-image:linear-gradient(var(--petak) 1px,transparent 1px),linear-gradient(90deg,var(--petak) 1px,transparent 1px);
+  background-size:24px 24px; min-height:100vh;
+}
+:focus-visible{outline:3px solid var(--pena);outline-offset:3px}
+main{max-width:760px;margin:0 auto;padding:48px 20px 64px}
+.sekolah{color:var(--tinta-2);font-size:.95rem;margin:0 0 6px;letter-spacing:.02em}
+h1{font-family:var(--mat);font-weight:700;font-size:2.4rem;line-height:1.1;margin:0 0 8px;letter-spacing:-.01em}
+.sub{color:var(--tinta-2);margin:0 0 32px}
+.daftar{list-style:none;margin:0;padding:0;display:grid;gap:16px}
+.kartu{display:flex;align-items:center;gap:20px;background:var(--putih);border:1px solid var(--garis);border-radius:var(--r);padding:20px 24px;text-decoration:none;color:inherit;box-shadow:0 1px 0 var(--garis)}
+.kartu:hover{border-color:var(--pena);box-shadow:0 0 0 3px var(--pena-muda)}
+.kelas{flex:none;width:72px;height:72px;border-radius:12px;background:var(--pena);color:#fff;display:grid;place-items:center;font:700 1.9rem var(--mat)}
+.isi{flex:1;min-width:0}
+.isi h2{font-family:var(--mat);font-size:1.3rem;margin:0 0 4px}
+.isi p{margin:0;color:var(--tinta-2);font-size:.95rem}
+.mulai{flex:none;font-weight:600;color:var(--pena);white-space:nowrap}
+.catatan{margin-top:28px;color:var(--tinta-2);font-size:.875rem}
+@media (max-width:560px){
+  main{padding:32px 16px 48px}
+  h1{font-size:1.9rem}
+  .kartu{padding:16px;gap:14px}
+  .kelas{width:56px;height:56px;font-size:1.5rem}
+  .mulai{display:none}
+}
+</style>
+</head>
+<body>
+<main>
+  <p class="sekolah">SDN 44 Dampang</p>
+  <h1>Ujian Semester · Soal 2</h1>
+  <p class="sub">Pendidikan Agama Islam dan Budi Pekerti, semester ganjil tahun pelajaran 2026/2027. Pilih kelasmu untuk mulai mengerjakan.</p>
+  <ul class="daftar">
+    <li><a class="kartu" href="kuis-pai-kelas4.html">
+      <span class="kelas" aria-hidden="true">IV</span>
+      <span class="isi"><h2>Kelas IV</h2><p>Sumatif Akhir Semester PAI · 20 soal · 90 menit</p></span>
+      <span class="mulai" aria-hidden="true">Mulai →</span>
+    </a></li>
+    <li><a class="kartu" href="kuis-pai-kelas5.html">
+      <span class="kelas" aria-hidden="true">V</span>
+      <span class="isi"><h2>Kelas V</h2><p>Sumatif Akhir Semester PAI · 20 soal · 90 menit</p></span>
+      <span class="mulai" aria-hidden="true">Mulai →</span>
+    </a></li>
+    <li><a class="kartu" href="kuis-pai-kelas6.html">
+      <span class="kelas" aria-hidden="true">VI</span>
+      <span class="isi"><h2>Kelas VI</h2><p>Penilaian Akhir Semester PAI · 20 soal · 90 menit</p></span>
+      <span class="mulai" aria-hidden="true">Mulai →</span>
+    </a></li>
+  </ul>
+  <p class="catatan">Siapkan nama lengkap dan token dari guru. Awali dengan basmalah dan kerjakan dengan jujur.</p>
+</main>
+</body>
+</html>

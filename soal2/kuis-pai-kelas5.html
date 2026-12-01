@@ -14,7 +14,7 @@
      Nilai di bawah adalah cadangan bila config-kuis.js gagal dimuat. Kosong = mode mandiri. */
   window.KUIS_CONFIG = { ENDPOINT: "https://script.google.com/macros/s/AKfycbx64wGhylr1sD8Z4MfGOycz3yN0MtMZY7VIgZ47jEK1AdKJk_FEDirLB6Vi0PNOyVJS/exec" };
 </script>
-<script src="config-kuis.js?v=3"></script>
+<script src="../config-kuis.js?v=3"></script>
 <script>
   /* Bank soal. Tipe: PG (pilihan ganda), PGK (pilihan ganda kompleks), BS (benar/salah),
      JD (menjodohkan: opsi = kolom kiri, pilihan = kolom kanan, kunci = huruf pilihan untuk tiap baris),
@@ -24,7 +24,7 @@
      bobot = skor maksimal per tipe soal sesuai pedoman penskoran (boleh ditimpa per soal dengan bobot: n).
      Nilai otomatis = skor soal 1–16 ÷ skor maksimalnya × 100. Nilai akhir = (skor otomatis + skor uraian) ÷ jumlah bobot × 100. */
   window.KUIS_DATA = {
-    id: 'pai5', judul: 'Sumatif Akhir Semester PAI Kelas V', kelas: ['5A', '5B'], durasi: 90, kktp: 75, tampilkanNilai: false,
+    id: 'pai5_2', judul: 'Sumatif Akhir Semester PAI Kelas V', kelas: ['5A', '5B'], durasi: 90, kktp: 75, tampilkanNilai: false,
     bobot: { PG: 1, PGK: 2, BS: 2, JD: 3, IS: 2, UR: 5 },
     soal: [
       { no: 1, tipe: 'PG', materi: 'Al-Qur\'an', soal: 'Fajar membaca Q.S. Al-Fil ayat 1. Gurunya meminta Fajar membaca huruf mim sukun pada lafaz berikut dengan jelas, tanpa dengung.\n{{ar:أَلَمْ تَرَ كَيْفَ فَعَلَ رَبُّكَ}}\nHukum bacaan mim sukun pada lafaz {{ar:أَلَمْ تَرَ}} adalah ....',
