@@ -6,6 +6,7 @@
  *   Ubah di sini, tidak perlu deploy ulang.
  * - Tab hasil per paket soal dan kelas, misalnya "4A Soal 1" dan "4A Soal 2": satu baris untuk setiap siswa yang mengirim jawaban.
  *   Soal 1 = folder soal1/, Soal 2 = folder soal2/. Keduanya memakai spreadsheet yang sama.
+ * - Tab "Rekap Nilai": dibuat lewat menu Kuis PAI → Rekap nilai (fungsi rekapNilai).
  *
  * Cara pasang: lihat apps-script/README.md.
  */
@@ -181,4 +182,105 @@ function aman_(v) { return typeof v === 'string' && /^[=+\-@]/.test(v) ? "'" + v
 
 function json_(o) {
   return ContentService.createTextOutput(JSON.stringify(o)).setMimeType(ContentService.MimeType.JSON);
+}
+
+/* ===================== Rekap nilai ===================== */
+var SHEET_REKAP = 'Rekap Nilai';
+var KKTP = 75;
+var PAKET = ['Soal 1', 'Soal 2'];
+
+/** Menu "Kuis PAI" muncul otomatis setiap kali spreadsheet dibuka. */
+function onOpen() {
+  SpreadsheetApp.getUi().createMenu('Kuis PAI')
+    .addItem('Rekap nilai', 'rekapNilai')
+    .addSeparator()
+    .addItem('Siapkan sheet', 'siapkan')
+    .addToUi();
+}
+
+/** Membuat ulang tab "Rekap Nilai" dari semua tab hasil (Soal 1 dan Soal 2).
+ *  Nilai = "Nilai akhir" bila kolomnya ada (sudah termasuk skor uraian yang diisi guru), selain itu "Nilai otomatis".
+ *  Aman dijalankan berkali-kali: hanya tab Rekap Nilai yang ditulis ulang, tab hasil tidak diubah. */
+function rekapNilai() {
+  var ss = SpreadsheetApp.getActiveSpreadsheet();
+  var kelasUrut = [], siswa = {}, urutSiswa = [];
+  Object.keys(KUIS).forEach(function (id) {
+    KUIS[id].kelas.forEach(function (k) { if (kelasUrut.indexOf(k) < 0) kelasUrut.push(k); });
+  });
+  kelasUrut.sort();
+
+  kelasUrut.forEach(function (kelas) {
+    PAKET.forEach(function (paket) {
+      var sh = ss.getSheetByName(kelas + ' ' + paket);
+      if (!sh || sh.getLastRow() < 2) return;
+      var v = sh.getDataRange().getValues(), h = v[0].map(String);
+      var kNama = h.indexOf('Nama'), kOto = h.indexOf('Nilai otomatis');
+      var kAkhir = -1, kUr = [];
+      h.forEach(function (j, i) { if (j.indexOf('Nilai akhir') === 0) kAkhir = i; if (j.indexOf('Skor uraian') === 0) kUr.push(i); });
+      if (kNama < 0 || (kOto < 0 && kAkhir < 0)) return;
+      for (var r = 1; r < v.length; r++) {
+        var nama = String(v[r][kNama]).trim(); if (!nama) continue;
+        var kunci = kelas + '|' + normal_(nama);
+        if (!siswa[kunci]) { siswa[kunci] = { kelas: kelas, nama: nama, nilai: {}, tunggu: {}, catatan: [] }; urutSiswa.push(kunci); }
+        var n = Number(kAkhir >= 0 ? v[r][kAkhir] : v[r][kOto]);
+        siswa[kunci].nilai[paket] = isNaN(n) ? '' : Math.round(n * 10) / 10;
+        var kosong = kUr.filter(function (i) { return v[r][i] === '' || v[r][i] === null; }).length;
+        if (kosong) siswa[kunci].tunggu[paket] = true;
+        if (kosong) siswa[kunci].catatan.push(kosong + ' uraian ' + paket + ' belum dinilai');
+      }
+    });
+  });
+
+  urutSiswa.sort(function (a, b) {
+    var x = siswa[a], y = siswa[b];
+    return x.kelas < y.kelas ? -1 : x.kelas > y.kelas ? 1 : x.nama.toLowerCase() < y.nama.toLowerCase() ? -1 : 1;
+  });
+
+  // Ringkasan per kelas dan paket
+  var ringkas = [['Kelas', 'Paket', 'Jumlah siswa', 'Rata-rata', 'Tertinggi', 'Terendah', 'Tuntas (≥ ' + KKTP + ')', 'Belum tuntas']];
+  kelasUrut.forEach(function (kelas) {
+    PAKET.forEach(function (paket) {
+      var n = urutSiswa.map(function (k) { return siswa[k]; })
+        .filter(function (s) { return s.kelas === kelas && s.nilai[paket] !== undefined && s.nilai[paket] !== ''; })
+        .map(function (s) { return s.nilai[paket]; });
+      if (!n.length) return;
+      var jml = n.reduce(function (a, b) { return a + b; }, 0), tuntas = n.filter(function (x) { return x >= KKTP; }).length;
+      ringkas.push([kelas, paket, n.length, Math.round(jml / n.length * 10) / 10, Math.max.apply(null, n), Math.min.apply(null, n), tuntas, n.length - tuntas]);
+    });
+  });
+
+  // Daftar nilai per siswa
+  var daftar = [['No', 'Kelas', 'Nama'].concat(
+    PAKET.reduce(function (a, p) { return a.concat(['Nilai ' + p, 'Tuntas ' + p]); }, []), ['Keterangan'])];
+  urutSiswa.forEach(function (k, i) {
+    var s = siswa[k], baris = [i + 1, s.kelas, s.nama];
+    PAKET.forEach(function (p) {
+      var x = s.nilai[p];
+      if (x === undefined) baris.push('', 'Belum mengerjakan');
+      else baris.push(x, x === '' ? '' : x >= KKTP ? 'Ya' : s.tunggu[p] ? 'Menunggu nilai uraian' : 'Belum');
+    });
+    baris.push(s.catatan.join('; '));
+    daftar.push(baris.map(aman_));
+  });
+
+  var sh = ss.getSheetByName(SHEET_REKAP) || ss.insertSheet(SHEET_REKAP, 1);
+  sh.clear();
+  var baris = 1;
+  sh.getRange(baris, 1).setValue('Rekap Nilai Ujian PAI').setFontWeight('bold').setFontSize(14);
+  sh.getRange(baris + 1, 1).setValue('Diperbarui ' + Utilities.formatDate(new Date(), ss.getSpreadsheetTimeZone(), 'dd/MM/yyyy HH:mm') +
+    '. KKTP ' + KKTP + '. Nilai Soal 2 = nilai akhir (termasuk skor uraian yang sudah diisi guru). Jalankan lagi menu Kuis PAI → Rekap nilai setelah ada perubahan.');
+  baris += 3;
+  sh.getRange(baris, 1).setValue('Ringkasan per kelas').setFontWeight('bold');
+  if (ringkas.length > 1) {
+    sh.getRange(baris + 1, 1, ringkas.length, ringkas[0].length).setValues(ringkas);
+    sh.getRange(baris + 1, 1, 1, ringkas[0].length).setFontWeight('bold').setBackground('#E7ECFA');
+  } else sh.getRange(baris + 1, 1).setValue('Belum ada jawaban yang masuk.');
+  baris += Math.max(ringkas.length, 1) + 3;
+  sh.getRange(baris, 1).setValue('Nilai per siswa').setFontWeight('bold');
+  sh.getRange(baris + 1, 1, daftar.length, daftar[0].length).setValues(daftar);
+  sh.getRange(baris + 1, 1, 1, daftar[0].length).setFontWeight('bold').setBackground('#E7ECFA');
+  sh.setFrozenRows(0);
+  sh.autoResizeColumns(1, daftar[0].length);
+  ss.setActiveSheet(sh);
+  return { siswa: urutSiswa.length };
 }
