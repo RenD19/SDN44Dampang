@@ -69,6 +69,16 @@ Paket **Soal 1** memakai cara lama: setiap soal berbobot sama, dan uraian dinila
 - Satu nama hanya bisa mengirim **sekali** per paket kuis. Siswa yang sudah mengerjakan Soal 1 tetap bisa mengerjakan Soal 2. Jika siswa perlu mengulang, hapus barisnya di tab hasil.
 - Jika kode script diubah, deploy ulang lewat **Deploy → Manage deployments → Edit → Version: New version** supaya URL-nya tetap sama.
 
+## Rekap nilai
+Setelah `Kode.gs` terbaru dipasang, muat ulang spreadsheet. Menu **Kuis PAI** akan muncul di bilah menu. Pilih **Kuis PAI → Rekap nilai** (atau jalankan fungsi `rekapNilai` dari editor). Saat pertama kali, Google akan meminta izin; setujui seperti pada langkah 1.
+
+Tab **Rekap Nilai** dibuat ulang setiap kali dijalankan dan berisi:
+
+- **Ringkasan per kelas**: untuk tiap kelas dan paket soal, jumlah siswa, rata-rata, nilai tertinggi, terendah, serta jumlah siswa yang tuntas dan belum tuntas (KKTP 75).
+- **Nilai per siswa**: satu baris per siswa (urut kelas lalu nama) dengan nilai dan status tuntas untuk Soal 1 dan Soal 2. Siswa yang belum mengerjakan suatu paket ditandai "Belum mengerjakan".
+
+Nilai Soal 2 diambil dari kolom **Nilai akhir**, jadi isi dulu kolom **Skor uraian** lalu jalankan rekap lagi. Selama ada skor uraian yang kosong, kolom Keterangan menuliskannya, dan status tuntas tertulis "Menunggu nilai uraian" bila nilainya belum mencapai KKTP. Nilai Soal 1 diambil dari **Nilai otomatis**. Tab hasil tidak diubah oleh rekap.
+
 ## Catatan
 - Nilai dihitung di perangkat siswa, dan kunci jawaban ada di dalam file HTML. Siswa yang paham teknis bisa melihat kunci lewat kode sumber halaman.
 - Untuk mencoba kuis tanpa mengirim nilai, tambahkan `?pratinjau` di akhir alamat, misalnya `soal2/kuis-pai-kelas4.html?pratinjau`.
